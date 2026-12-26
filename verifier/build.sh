@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the ranked game's checker from the game's own rules: out/mixnet-hoops-verifier.wasm, and the same as a program.
-# core/wasm is gamekit's kit for it; its compiler comes from a fixed nixpkgs, so the .wasm is the same everywhere.
+# core/wasm is gamekit's kit for it, and its compiler comes from a fixed nixpkgs. The published .wasm is built on Linux.
+# On macOS the rules come out the same, but its sha256 differs: the compiler's C++ library leaves another path in it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export NAME=mixnet-hoops OUT=${OUT:-$PWD/verifier/out}
