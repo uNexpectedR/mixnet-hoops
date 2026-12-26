@@ -1,0 +1,19 @@
+# The layout of core/src, core/test and court. core/rt and core/test/rt_sim.h are vendored and keep gamekit's.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: true
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeBraces: Attach
+IndentCaseLabels: true
+PointerAlignment: Left
+SortIncludes: Never
+SpacesBeforeTrailingComments: 2
+InsertNewlineAtEOF: true
+SeparateDefinitionBlocks: Always
+ReflowComments: false

@@ -1,0 +1,29 @@
+{
+  "name": "around_the_world",
+  "display_name": "MixNet Hoops",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "type": "ui_qml",
+  "category": "games",
+  "description": "Basketball for up to four at one hoop, everyone alone or two against two. Free Throw Challenge: five rounds with wind, darkness and a heart that knocks your aim. Around the World: five spots on the three-point line, three balls from each, one clock. Dunk Contest: hit the keys in time, five judges. Ranked: Around the World alone, with wind and a leaderboard everybody can check. Pick a player, and your name is on the shirt. Join a game, or start one and send friends a code. Real-time and peer to peer. Built on gamekit, the Logos game SDK",
+  "view": "qml/Main.qml",
+  "dependencies": [
+    {
+      "name": "around_the_world_core",
+      "version": ">=0.1.0"
+    }
+  ],
+  "nix": {
+    "packages": {
+      "build": [],
+      "runtime": []
+    },
+    "external_libraries": [],
+    "cmake": {
+      "find_packages": [],
+      "extra_sources": [],
+      "extra_include_dirs": [],
+      "extra_link_libraries": []
+    }
+  }
+}

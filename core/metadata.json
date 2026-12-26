@@ -1,0 +1,50 @@
+{
+  "name": "around_the_world_core",
+  "display_name": "MixNet Hoops Core",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "type": "core",
+  "interface": "universal",
+  "category": "games",
+  "description": "MixNet Hoops on gamekit (the Logos game SDK): a free throw challenge, a three-point contest and a dunk contest for up to four, alone or two against two, over gamekit's real-time network (direct when possible, else through a relay found by Logos service discovery), with bots, and a relay of your own for other players; and a ranked game alone, recorded and checkable, with a leaderboard over Logos Delivery",
+  "main": "around_the_world_core_plugin",
+  "dependencies": [],
+  "optional_dependencies": [
+    {
+      "name": "delivery_module",
+      "version": ">=0.4.0"
+    },
+    "rln_module"
+  ],
+  "nix": {
+    "packages": {
+      "build": [
+        "libsodium",
+        "tinycbor",
+        "curlMinimal"
+      ],
+      "runtime": [
+        "libsodium",
+        "tinycbor",
+        "curlMinimal"
+      ]
+    },
+    "external_libraries": [
+      {
+        "name": "libp2p",
+        "vendor_path": "lib"
+      }
+    ],
+    "cmake": {
+      "find_packages": [],
+      "extra_sources": [],
+      "extra_include_dirs": [
+        "src",
+        "rt",
+        "gk",
+        "lib"
+      ],
+      "extra_link_libraries": []
+    }
+  }
+}

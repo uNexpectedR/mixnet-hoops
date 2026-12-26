@@ -1,0 +1,119 @@
+# Portable .lgx packages of the core and the view for darwin-arm64, linux-amd64 and linux-arm64, each merged into one
+# package per module and checked with `lgx verify`, and the ranked game's checker. The result is the artifact
+# "packages": what a release ships.
+name: packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: darwin-arm64
+            runner: macos-latest
+          - variant: linux-amd64
+            runner: ubuntu-latest
+          - variant: linux-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: logos-co/setup-nix-cache-action@781f072122f4df6af0e33a7d355ebd20283e019e # v1.2.0
+
+      - name: Ensure Metal Toolchain
+        if: matrix.variant == 'darwin-arm64'
+        run: |
+          set -euo pipefail
+          /usr/bin/xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+          /usr/bin/xcrun metal --version
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          mkdir -p _artifacts
+          collect() {
+            local out lgx
+            out=$(nix build "$1" --accept-flake-config --print-out-paths --no-link --print-build-logs)
+            lgx=$(find "$out" -maxdepth 2 -name '*.lgx' | head -n1)
+            [[ -n "$lgx" ]] || { echo "nix build $1 produced no .lgx under $out" >&2; exit 1; }
+            cp "$lgx" "_artifacts/$2"
+          }
+          collect './core#lgx-portable' around_the_world_core-${{ matrix.variant }}.lgx
+          collect '.#lgx-portable' around_the_world-${{ matrix.variant }}.lgx
+          ls -lh _artifacts
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lgx-${{ matrix.variant }}
+          path: _artifacts/*.lgx
+          if-no-files-found: error
+          retention-days: 7
+
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: logos-co/setup-nix-cache-action@781f072122f4df6af0e33a7d355ebd20283e019e # v1.2.0
+
+      - name: Build
+        run: verifier/build.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verifier
+          path: verifier/out/mixnet-hoops-verifier.wasm
+          if-no-files-found: error
+          retention-days: 7
+
+  merge:
+    needs: [build, verifier]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: logos-co/setup-nix-cache-action@781f072122f4df6af0e33a7d355ebd20283e019e # v1.2.0
+
+      - name: Set up lgx
+        run: |
+          set -euo pipefail
+          nix build github:logos-co/logos-package#lgx --out-link "$RUNNER_TEMP/lgx-tool"
+          echo "$RUNNER_TEMP/lgx-tool/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: lgx-*
+          path: _in
+          merge-multiple: true
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verifier
+          path: _out
+
+      - name: Merge and verify
+        run: |
+          set -euo pipefail
+          mkdir -p _out
+          for m in around_the_world_core around_the_world; do
+            lgx merge "_in/$m-darwin-arm64.lgx" "_in/$m-linux-amd64.lgx" "_in/$m-linux-arm64.lgx" -o "_out/$m.lgx" -y
+            lgx verify "_out/$m.lgx"
+          done
+          (cd _out && sha256sum -- *.lgx *.wasm > SHA256SUMS && cat SHA256SUMS)
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: packages
+          path: _out/*
+          if-no-files-found: error
+          retention-days: 30
