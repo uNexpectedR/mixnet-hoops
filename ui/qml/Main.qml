@@ -107,7 +107,7 @@ RtShell {
                 }
 
                 Repeater {
-                    model: who.kinds
+                    model: ["1", "2", "3", "4"]
 
                     RtChip {
                         required property int index

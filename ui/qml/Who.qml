@@ -4,7 +4,8 @@ import Logos.Theme
 import Logos.Controls
 
 // Who's playing: a name, and one of four players. They stand on the court as they will in a game; whoever is chosen
-// is on fire, and turns round to show the name on the shirt while it is written.
+// glows, and turns round to show the name on the shirt while it is written. The arrow keys choose, and typing goes to
+// the name.
 Rectangle {
     id: w
     property int look: 0
@@ -13,7 +14,6 @@ Rectangle {
     property bool festive: false
     property real time: 0
     property bool first: true
-    readonly property var kinds: ["Male 1", "Male 2", "Female 1", "Female 2"]
     property bool front: true
     property bool goes: false
     signal done
@@ -23,7 +23,12 @@ Rectangle {
         field.text = n;
         turned = n === "" ? 0 : 1;
         if (w.visible)
-            field.textInput.forceActiveFocus();
+            w.pick(w.look);
+    }
+
+    function pick(i) {
+        w.look = (i + 4) % 4;
+        all.itemAt(w.look).forceActiveFocus();
     }
 
     property real turned: 0      // 1: the chosen one shows their back
@@ -84,7 +89,7 @@ Rectangle {
                 G.push(0, Math.sin(w.time * 0.7 + i * 1.9), (1 - h) * 0.5 * Math.sin(w.time * 0.43 + i * 2.2),
                     0.06 * h);
                 M.push(0, -1, h * (1 - w.turned) > 0.5 ? Math.min(1, (h * (1 - w.turned) - 0.5) * 2) : 0, i);
-                U.push(0, 0.45 * h, 0, 0);
+                U.push(0, (1.05 + 0.20 * Math.sin(w.time * 3.2)) * h, 0, 0);
             }
             people = P;
             poses = Q;
@@ -147,7 +152,7 @@ Rectangle {
                 stage.width;
                 stage.height;
                 stage.eye;
-                return stage.at(stage.place(index), 0, 7) || [0, 0, 1];
+                return stage.at(stage.place(index), 0, 7 + 0.35 * w.heat[index]) || [0, 0, 1];
             }
 
             width: feet[2] * 0.94
@@ -156,51 +161,41 @@ Rectangle {
             y: feet[1] - height + 16
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
-            Accessible.name: w.kinds[index]
+            Accessible.name: "Player " + (index + 1)
             Accessible.checked: on
             Accessible.onPressAction: w.look = index
             Keys.onSpacePressed: w.look = index
             Keys.onReturnPressed: w.done()
-            Keys.onLeftPressed: {
-                w.look = (w.look + 3) % 4;
-                all.itemAt(w.look).forceActiveFocus();
-            }
-            Keys.onRightPressed: {
-                w.look = (w.look + 1) % 4;
-                all.itemAt(w.look).forceActiveFocus();
+            Keys.onLeftPressed: w.pick(w.look - 1)
+            Keys.onRightPressed: w.pick(w.look + 1)
+            Keys.onPressed: function (e) {
+                if (e.text > " " && e.text !== "\x7f" && !(e.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
+                    field.textInput.forceActiveFocus();
+                    field.textInput.insert(field.textInput.length, e.text);
+                    e.accepted = true;
+                }
             }
 
             Rectangle {
+                // lit under whoever is chosen
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.bottom
-                anchors.topMargin: 4
-                width: Math.max(kind.implicitWidth + 24, 74)
-                height: 30
-                radius: 15
-                color: one.on ? "#ff5a1f" : over.containsMouse ? "#c0401c10" : "#a0180c08"
-                border.color: one.activeFocus ? "white" : one.on ? "#ffd060" : "#60ff9060"
-                border.width: one.activeFocus || one.on ? 2 : 1
-
-                Text {
-                    id: kind
-                    anchors.centerIn: parent
-                    text: w.kinds[one.index]
-                    color: "white"
-                    font.pixelSize: one.width < 84 ? 12 : 14
-                    font.bold: one.on
-                }
+                anchors.topMargin: 12
+                width: Math.min(70, one.width) * (0.5 + 0.3 * w.heat[one.index])
+                height: one.activeFocus ? 10 : 8
+                radius: height / 2
+                color: one.on ? "#ff5a1f" : over.containsMouse ? "#c0ff9060" : "#50ffffff"
+                border.color: one.activeFocus ? "white" : "#ffd060"
+                border.width: one.activeFocus ? 2 : one.on ? 1 : 0
             }
 
             MouseArea {
                 id: over
                 anchors.fill: parent
-                anchors.bottomMargin: -36
+                anchors.bottomMargin: -30
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    w.look = one.index;
-                    one.forceActiveFocus();
-                }
+                onClicked: w.pick(one.index)
             }
         }
     }
@@ -224,6 +219,8 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(320, w.width - 40)
             placeholderText: "Your name (optional)"
+            Keys.onUpPressed: w.pick(w.look)
+            Keys.onDownPressed: w.pick(w.look)
             Component.onCompleted: {
                 if (textInput.maximumLength !== undefined)
                     textInput.maximumLength = 20;
