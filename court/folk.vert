@@ -148,6 +148,7 @@ void main() {
     vec2 at = vec2(dot(d, cam[1].xyz), dot(d, cam[2].xyz) * cam[1].w) / cam[0].w;
     vec4 o = qt_Matrix * vec4(size * 0.5 * vec2(f + at.x, f - at.y), 0.0, f);
     gl_Position = vec4(o.xy, f - 0.15, f);
-    if (a.w < -0.5 || mat_ > 14.5 && cam[3].w < 0.5)  // nobody there; caps are for Christmas
+    // nobody there; caps are for Christmas, and not for the inferno
+    if (a.w < -0.5 || mat_ > 14.5 && (cam[3].w < 0.5 || court > 3.5))
         gl_Position = vec4(0, 0, -2, 1);
 }
