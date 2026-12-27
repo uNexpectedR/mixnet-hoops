@@ -147,6 +147,15 @@ Bone boneOf(int i, bool now) {
     return Bone(q.c, mat3(1, 0, 0, 0, c, sn, 0, -sn, c), 1.0, 0.0);
 }
 
+// an athlete's arm: round about 34 cm at the upper arm for the men and 29 for the women, y from joint to joint
+float muscle(int b, float y) {
+    if (b == 6 || b == 7)
+        return 1.0 + 0.17 * smoothstep(0.0, 0.40, y) * (1.0 - 0.55 * smoothstep(0.60, 1.0, y));
+    if (b > 7 && b < 12)
+        return 1.0 + mix(0.077, 0.05, smoothstep(0.0, 1.0, y));
+    return b == 12 || b == 13 ? 1.05 : 1.0;
+}
+
 ivec3 texel(ivec2 at, int plane) {
     if (model > 0.5)
         return ivec3(texelFetch(player, at + ivec2(0, plane * int(model)), 0).rgb * 255.0 + 0.5);
@@ -176,6 +185,7 @@ void main() {
         int b = (id[i] + 5) / 10;
         Bone a = boneOf(b, false), c = boneOf(b, true);
         vec3 q = transpose(a.m) * (rest - a.o), k = transpose(a.m) * n;
+        q.xz *= muscle(b, q.y / a.l);
         if (c.t != 0.0) {
             float v = c.t * smoothstep(0.05, 0.95, q.y / a.l), cv = cos(v), sv = sin(v);
             q = vec3(q.x * cv - q.z * sv, q.y, q.x * sv + q.z * cv);

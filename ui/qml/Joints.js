@@ -38,8 +38,11 @@ function kneel(a, b, upper, lower, way) {
     return [a[0] + x * t + w[0] / n * h, a[1] + y * t + w[1] / n * h, a[2] + z * t + w[2] / n * h];
 }
 
+// the arm from the shoulder to the elbow, and from there to the wrist
+const UPPER = 0.286, FORE = 0.254;
+
 function reach(s, a) {
-    const l = Math.hypot(a[0] - s[0], a[1] - s[1], a[2] - s[2]), k = Math.min(1, 0.62 / (l || 1));
+    const l = Math.hypot(a[0] - s[0], a[1] - s[1], a[2] - s[2]), k = Math.min(1, 0.60 / (l || 1));
     return [s[0] + (a[0] - s[0]) * k, s[1] + (a[1] - s[1]) * k, s[2] + (a[2] - s[2]) * k];
 }
 
@@ -112,25 +115,25 @@ function one(who, k, g, c, m, f, time) {
             aR = mix(aR, r, t);
         }
     };
-    to([-0.18, 1.96 + j, 0.33], [0.15, 2.03 + j, 0.38], after);
-    const hang = [0.285 - 0.014 * W, -0.082, 0.085];
+    to([-0.18, 1.86 + j, 0.32], [0.16, 1.95 + j, 0.33], after);
+    const hang = [0.283 - 0.014 * W, -0.036, 0.078];
     to([-hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] + 0.030 * sway],
         look === 3 ? [0.205, H + 0.085, 0.045] : [hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
-    to([-0.53, H + 1.05, 0.12], [0.53, H + 1.05, 0.12], joy);
+    to([-0.44, H + 0.95, 0.16], [0.44, H + 0.95, 0.16], joy);
     if (f) {
         aR = reach(sR, mix(aR, [f[0], f[1], f[2]], f[3]));
         aL = reach(sL, mix(aL, [f[4], f[5], f[6]], f[7]));
     }
     to([-0.30, H + 0.08, 0.16], [0.25, m[1], 0.36], drib);
     to([-0.52, H + 0.40, 0.16], [0.50, H + 0.30, 0.05], hit * 0.8);
-    to([-0.52, H + 1.03, 0.12], [0.52, H + 1.03, 0.12], flex);
+    to([-0.44, H + 0.94, 0.16], [0.44, H + 0.94, 0.16], flex);
     to([-0.22, 0.34, 0.24], [0.22, 0.34, 0.24], down);
     const wayL = unit(-0.75 + 0.40 * run + 0.45 * up, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
             0.75 * up - 0.95 * run - 0.4 * drib - 0.9 * rest),
         wayR = unit(0.6 - 0.25 * run - 0.30 * up, -0.75 + 0.65 * up + 0.4 * joy + 0.6 * rest,
             0.75 * up - 0.95 * run - (look === 3 ? 0.45 : 0.9) * rest);
-    let eL = kneel(sL, aL, 0.311, 0.277, wayL), eR = kneel(sR, aR, 0.311, 0.277, wayR);
+    let eL = kneel(sL, aL, UPPER, FORE, wayL), eR = kneel(sR, aR, UPPER, FORE, wayR);
     {      // an arm that goes up takes the shoulder along, up and in; the hand stays where it is
         const spine = from(pel, che), across = from(sL, sR);
         const raise = function (s, e, side) {
@@ -138,14 +141,17 @@ function one(who, k, g, c, m, f, time) {
                 k = smooth(0.52, 2.79, a), u = 0.085 * k, i = -0.030 * k * side;
             return add(s, spine[0] * u + across[0] * i, spine[1] * u + across[1] * i, spine[2] * u + across[2] * i);
         };
-        const drop = function (s, a) {      // a hand far off takes the shoulder along
-            const x = a[0] - s[0], y = a[1] - s[1], z = a[2] - s[2], l = Math.hypot(x, y, z) || 1, k = Math.min(0.09, Math.max(0, l - 0.565)) / l;
+        // a hand far off takes the shoulder along: a little overhead, more towards the ground, most in a dunk
+        const drop = function (s, a) {
+            const x = a[0] - s[0], y = a[1] - s[1], z = a[2] - s[2], l = Math.hypot(x, y, z) || 1,
+                most = f ? 0.10 : y > 0 ? 0.03 + 0.04 * up * (1 - after) : 0.09,
+                k = Math.min(most, Math.max(0, l - 0.97 * (UPPER + FORE))) / l;
             return add(s, x * k, y * k, z * k);
         };
         sL = drop(raise(sL, eL, -1), aL);
         sR = drop(raise(sR, eR, 1), aR);
-        eL = kneel(sL, aL, 0.311, 0.277, wayL);
-        eR = kneel(sR, aR, 0.311, 0.277, wayR);
+        eL = kneel(sL, aL, UPPER, FORE, wayL);
+        eR = kneel(sR, aR, UPPER, FORE, wayR);
     }
     const dL = from(eL, aL);
     let dR = from(eR, aR);
