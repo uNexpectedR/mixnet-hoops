@@ -159,6 +159,173 @@ Item {
         height: 1
     }
 
+    // the four players: their points and the order of these (court/bodies/photo) are numbers, not pictures, so nothing may
+    // smooth them; and their paint
+    Image {
+        id: player1_
+        source: "player.png"
+        smooth: false
+        visible: false
+    }
+
+    Image {
+        id: paint1_
+        source: "player-paint.png"
+        mipmap: true
+        visible: false
+    }
+
+    Image {
+        id: player2_
+        source: "player2.png"
+        smooth: false
+        visible: false
+    }
+
+    Image {
+        id: paint2_
+        source: "player2-paint.png"
+        mipmap: true
+        visible: false
+    }
+
+    Image {
+        id: player3_
+        source: "player3.png"
+        smooth: false
+        visible: false
+    }
+
+    Image {
+        id: paint3_
+        source: "player3-paint.png"
+        mipmap: true
+        visible: false
+    }
+
+    Image {
+        id: player4_
+        source: "player4.png"
+        smooth: false
+        visible: false
+    }
+
+    Image {
+        id: paint4_
+        source: "player4-paint.png"
+        mipmap: true
+        visible: false
+    }
+
+    readonly property var players: [
+        {points: player1_, paint: paint1_, rows: 64, strip: 31854},
+        {points: player2_, paint: paint2_, rows: 63, strip: 31724},
+        {points: player3_, paint: paint3_, rows: 64, strip: 31878},
+        {points: player4_, paint: paint4_, rows: 64, strip: 31806}]
+    readonly property var joints: Joints.all(people, poses, gaits, hurts, moves, flier, time % 3600)
+
+    component Crew: Item {      // the players that are models, painted by themselves first
+        id: crew
+        property bool away: false      // not how they look but how far they are
+        width: fx.width
+        height: fx.height
+        visible: false
+
+        Repeater {
+            model: 4
+
+            ShaderEffect {
+                required property int index
+                anchors.fill: parent
+                // nobody there: next to nothing to work out. (Not `visible`: what is hidden while its parent is stays
+                // so.)
+                readonly property bool there: (v.people[index * 4 + 3] ?? -1) > -0.5
+                readonly property var body_: v.players[Math.max(0, Math.min(3, Math.round(v.moves[index * 4 + 3] || 0)))]
+                blending: false
+                supportsAtlasTextures: false
+                vertexShader: "folk.vert.qsb"
+                fragmentShader: "folk.frag.qsb"
+                mesh: GridMesh {
+                    resolution: there ? Qt.size(1, body_.strip) : Qt.size(1, 1)
+                }
+                property var bodies: body_.points
+                property var player: body_.points
+                property var paint: body_.paint
+                property var names: sewn_
+                property var numbers: digits_
+                property var folk: body_.paint
+                property var folds: body_.paint
+                property var sides: body_.paint
+                property size size: Qt.size(width, height)
+                property real court: v.court
+                property real who: index
+                property real look: Math.round(v.moves[index * 4 + 3] || 0)
+                property real female: look > 1 ? 1 : 0
+                property real model: body_.rows
+                property real rows: body_.strip + 1
+                property real far_: crew.away ? 1 : 0
+                property matrix4x4 cam: fx.cam
+                property matrix4x4 pA: fx.pA
+                property matrix4x4 pB: fx.pB
+                property matrix4x4 pC: fx.pC
+                property matrix4x4 pD: fx.pD
+                property matrix4x4 hA: fx.hA
+                property matrix4x4 hB: fx.hB
+                property matrix4x4 hC: fx.hC
+                property matrix4x4 hD: fx.hD
+                property matrix4x4 xA: fx.xA
+                property matrix4x4 xB: fx.xB
+                property matrix4x4 jPel: v.m(v.joints[0], 0, 0)
+                property matrix4x4 jChe: v.m(v.joints[1], 0, 0)
+                property matrix4x4 jHea: v.m(v.joints[2], 0, 0)
+                property matrix4x4 jHL: v.m(v.joints[3], 0, 0)
+                property matrix4x4 jHR: v.m(v.joints[4], 0, 0)
+                property matrix4x4 jKL: v.m(v.joints[5], 0, 0)
+                property matrix4x4 jKR: v.m(v.joints[6], 0, 0)
+                property matrix4x4 jFL: v.m(v.joints[7], 0, 0)
+                property matrix4x4 jFR: v.m(v.joints[8], 0, 0)
+                property matrix4x4 jSL: v.m(v.joints[9], 0, 0)
+                property matrix4x4 jSR: v.m(v.joints[10], 0, 0)
+                property matrix4x4 jEL: v.m(v.joints[11], 0, 0)
+                property matrix4x4 jER: v.m(v.joints[12], 0, 0)
+                property matrix4x4 jAL: v.m(v.joints[13], 0, 0)
+                property matrix4x4 jAR: v.m(v.joints[14], 0, 0)
+                property matrix4x4 jDL: v.m(v.joints[15], 0, 0)
+                property matrix4x4 jDR: v.m(v.joints[16], 0, 0)
+                onStatusChanged: if (status === ShaderEffect.Error)
+                    console.warn("people shader: " + log)
+            }
+        }
+    }
+
+    Crew {
+        id: crew
+    }
+
+    Crew {
+        id: crewFar
+        away: true
+    }
+
+    ShaderEffectSource {
+        id: crew_
+        sourceItem: crew
+        samples: v.detail > 0 ? 4 : 2
+        smooth: false
+        visible: false
+        width: 1
+        height: 1
+    }
+
+    ShaderEffectSource {
+        id: crewFar_
+        sourceItem: crewFar
+        smooth: false
+        visible: false
+        width: 1
+        height: 1
+    }
+
     Item {
         id: picture
         anchors.fill: parent
@@ -199,6 +366,8 @@ Item {
             fragmentShader: "play.frag.qsb"
             property var names: sewn_
             property var numbers: digits_
+            property var crew: crew_
+            property var crewFar: crewFar_
             property real court: v.court
             property real detail: v.detail
             property real net: v.net
@@ -213,7 +382,7 @@ Item {
             property matrix4x4 pA: v.m(v.people, 0, -1)
             property matrix4x4 pB: v.m(v.poses, 0, 0)
             property matrix4x4 pE: v.m(v.gaits, 0, 0)
-            readonly property var j: Joints.all(v.people, v.poses, v.gaits, v.hurts, v.moves, v.flier, v.time % 3600)
+            readonly property var j: v.joints
             property matrix4x4 jPel: v.m(j[0], 0, 0)
             property matrix4x4 jChe: v.m(j[1], 0, 0)
             property matrix4x4 jHea: v.m(j[2], 0, 0)

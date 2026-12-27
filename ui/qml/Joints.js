@@ -23,10 +23,19 @@ function smooth(a, b, x) {
     return t * t * (3 - 2 * t);
 }
 
-function bend(a, b, len, way) {      // the knee or the elbow between two ends, the way it bends
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 0.5,
-        h = Math.sqrt(Math.max(0.0001, len * len - d * d));
-    return [(a[0] + b[0]) * 0.5 + way[0] * h, (a[1] + b[1]) * 0.5 + way[1] * h, (a[2] + b[2]) * 0.5 + way[2] * h];
+// The knee or the elbow between two ends, the way it bends. A joint is a hinge: it leaves the straight line at a right
+// angle, so both bones keep their length whichever way it bends. Out of reach, both give a little, each its share.
+function kneel(a, b, upper, lower, way) {
+    let x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2];
+    const d = Math.hypot(x, y, z) || 0.001;
+    x /= d;
+    y /= d;
+    z /= d;
+    const along = way[0] * x + way[1] * y + way[2] * z, w = [way[0] - along * x, way[1] - along * y, way[2] - along * z],
+        n = Math.hypot(w[0], w[1], w[2]) || 1, far = d > upper + lower,
+        t = far ? d * upper / (upper + lower) : (d * d + upper * upper - lower * lower) / (2 * d),
+        h = far ? 0.001 : Math.sqrt(Math.max(0.000001, upper * upper - t * t));
+    return [a[0] + x * t + w[0] / n * h, a[1] + y * t + w[1] / n * h, a[2] + z * t + w[2] / n * h];
 }
 
 function reach(s, a) {
@@ -45,16 +54,17 @@ function flat(d, up) {
 // m: [dribbling, the hand's height (below 0: nothing in the hands), flexing, who they look like]; f: the dunker's, or
 // null
 function one(who, k, g, c, m, f, time) {
-    const load = k[0], joy = Math.max(0, -k[1]), up = Math.max(0, Math.min(1, k[1])),
+    const joy = Math.max(0, -k[1]), up = Math.max(0, Math.min(1, k[1])),
         after = Math.max(0, Math.min(1, k[1] - 1)), st = k[2], sp = g[0], j = k[3],
         A = Math.min(1.1, Math.hypot(st, sp)), run = smooth(0.10, 0.50, A), sway = g[1] * (1 - run),
         breath = 0.005 * Math.sin(time * 1.9 + who * 2.1);
     const fore = Math.max(0, st), aft = Math.max(0, -st), look = Math.round(m[3]), W = look > 1 ? 1 : 0, hit = c[0],
-        down = c[3], drib = m[0], flex = m[2], rest = Math.max(0, -m[1]) * (1 - joy);
+        down = c[3], drib = m[0], flex = m[2], rest = Math.max(0, -m[1]) * (1 - joy),
+        load = k[0] * (1 - 0.75 * rest);      // (with nothing to do the model stands on straight legs)
     const H = 0.98 - 0.22 * load + j - 0.045 * A + 0.028 * run * (st * st - sp * sp) / Math.max(0.01, A * A),
         lean = 0.13 * load + 0.13 * run - 0.03 * up + 0.06 * after - 0.05 * joy;
     let pel = [0.036 * sway, H, -0.10 * load], che = [0.012 * sway, H + 0.43 + breath, lean * 0.9],
-        hea = [0.020 * sway, H + 0.755 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
+        hea = [0.020 * sway, H + 0.735 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
     if (f) {
         che[2] += f[10];
         hea[2] += f[10] * 1.5;
@@ -82,10 +92,13 @@ function one(who, k, g, c, m, f, time) {
         fR = mix(fR, [0.17, 0.10, -0.42], down);
     }
     const hL = add(pel, -0.10, 0.010 * sway, 0.020 * st), hR = add(pel, 0.10, -0.010 * sway, -0.020 * st),
-        kL = mix(bend(hL, fL, 0.465, unit(-0.12, 0.1, 1)), [-0.18, 0.09, 0.05], down),
-        kR = mix(bend(hR, fR, 0.465, unit(0.12, 0.1, 1)), [0.18, 0.09, 0.05], down);
-    const sL = add(che, -0.212 + 0.034 * W, 0.07 + 0.03 * joy - 0.012 * sway, -0.085 * st),
-        sR = add(che, 0.212 - 0.034 * W, 0.07 + 0.03 * joy + 0.012 * sway,
+        // the model of look 0 has legs of its own (court/bodies/photo)
+        knee = (h, f, way) => kneel(h, f, 0.464, 0.434, way),
+        kL = mix(knee(hL, fL, unit(-0.12, 0.1, 1)), [-0.18, 0.09, 0.05], down),
+        kR = mix(knee(hR, fR, unit(0.12, 0.1, 1)), [0.18, 0.09, 0.05], down);
+    const lift = 0;      // (the model's: see below)
+    let sL = add(che, -0.212 + 0.014 * W, 0.07 + lift - 0.012 * sway, -0.085 * st),
+        sR = add(che, 0.212 - 0.014 * W, 0.07 + lift + 0.012 * sway,
             0.085 * st);      // the shoulders turn against the hips
     const b = mix([0, H + 0.16, 0.36], [0, 2.09 + j, 0.25], up);
     b[2] += 0.10 * Math.sin(up * 3.14159);
@@ -100,10 +113,11 @@ function one(who, k, g, c, m, f, time) {
         }
     };
     to([-0.21, 1.90 + j, 0.30], [0.09, 1.95 + j, 0.43], after);
-    to([-0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 + 0.030 * sway],
-        look === 3 ? [0.205, H + 0.085, 0.045] : [0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 - 0.030 * sway],
+    const hang = [0.285 - 0.014 * W, -0.082, 0.085];
+    to([-hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] + 0.030 * sway],
+        look === 3 ? [0.205, H + 0.085, 0.045] : [hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
-    to([-0.46, H + 0.98, 0.10], [0.46, H + 0.98, 0.10], joy);
+    to([-0.43, H + 1.05, 0.10], [0.43, H + 1.05, 0.10], joy);
     if (f) {
         aR = reach(sR, mix(aR, [f[0], f[1], f[2]], f[3]));
         aL = reach(sL, mix(aL, [f[4], f[5], f[6]], f[7]));
@@ -112,12 +126,27 @@ function one(who, k, g, c, m, f, time) {
     to([-0.52, H + 0.40, 0.16], [0.50, H + 0.30, 0.05], hit * 0.8);
     to([-0.40, H + 0.80, 0.10], [0.40, H + 0.80, 0.10], flex);
     to([-0.22, 0.34, 0.24], [0.22, 0.34, 0.24], down);
-    const eL = bend(sL, aL, 0.30,
-        unit(-0.75 + 0.40 * run, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
-            0.25 * up - 0.95 * run - 0.4 * drib - 0.9 * rest)),
-        eR = bend(sR, aR, 0.30,
-            unit(0.6 - 0.25 * run, -0.75 + 0.65 * up + 0.4 * joy + 0.6 * rest,
-                0.45 * up - 0.95 * run - (look === 3 ? 0.45 : 0.9) * rest));
+    const wayL = unit(-0.75 + 0.40 * run, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
+            0.25 * up - 0.95 * run - 0.4 * drib - 0.9 * rest),
+        wayR = unit(0.6 - 0.25 * run, -0.75 + 0.65 * up + 0.4 * joy + 0.6 * rest,
+            0.45 * up - 0.95 * run - (look === 3 ? 0.45 : 0.9) * rest);
+    let eL = kneel(sL, aL, 0.311, 0.277, wayL), eR = kneel(sR, aR, 0.311, 0.277, wayR);
+    {      // an arm that goes up takes the shoulder along, up and in; the hand stays where it is
+        const spine = from(pel, che), across = from(sL, sR);
+        const raise = function (s, e, side) {
+            const d = from(s, e), a = Math.acos(Math.max(-1, Math.min(1, -(d[0] * spine[0] + d[1] * spine[1] + d[2] * spine[2])))),
+                k = smooth(0.52, 2.79, a), u = 0.085 * k, i = -0.030 * k * side;
+            return add(s, spine[0] * u + across[0] * i, spine[1] * u + across[1] * i, spine[2] * u + across[2] * i);
+        };
+        const drop = function (s, a) {      // a hand far off takes the shoulder along
+            const x = a[0] - s[0], y = a[1] - s[1], z = a[2] - s[2], l = Math.hypot(x, y, z) || 1, k = Math.min(0.09, Math.max(0, l - 0.565)) / l;
+            return add(s, x * k, y * k, z * k);
+        };
+        sL = drop(raise(sL, eL, -1), aL);
+        sR = drop(raise(sR, eR, 1), aR);
+        eL = kneel(sL, aL, 0.311, 0.277, wayL);
+        eR = kneel(sR, aR, 0.311, 0.277, wayR);
+    }
     const dL = from(eL, aL);
     let dR = from(eR, aR);
     if (look === 3) {
