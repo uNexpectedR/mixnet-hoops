@@ -173,6 +173,13 @@ Item {
         visible: false
     }
 
+    Image {      // their heads from the side
+        id: sides_
+        source: "sides.png"
+        mipmap: true
+        visible: false
+    }
+
     Image {      // the creases in their kit
         id: folds_
         source: "folds.png"
@@ -195,26 +202,28 @@ Item {
             ShaderEffect {
                 required property int index
                 anchors.fill: parent
-                // nobody there: next to nothing to work out. (Not `visible`: what is hidden while its parent is stays so.)
+                // nobody there: next to nothing to work out. (Not `visible`: what is hidden while its parent is stays
+                // so.)
                 readonly property bool there: (v.people[index * 4 + 3] ?? -1) > -0.5
                 blending: false
                 supportsAtlasTextures: false
                 vertexShader: "folk.vert.qsb"
                 fragmentShader: "folk.frag.qsb"
                 mesh: GridMesh {
-                    resolution: there ? Qt.size(80, 802) : Qt.size(1, 1)
+                    resolution: there ? Qt.size(80, 804) : Qt.size(1, 1)
                 }
                 property var bodies: bodies_
                 property var names: sewn_
                 property var numbers: digits_
                 property var folk: folk_
                 property var folds: folds_
+                property var sides: sides_
                 property size size: Qt.size(width, height)
                 property real court: v.court
                 property real who: index
                 property real look: Math.round(v.moves[index * 4 + 3] || 0)
                 property real female: look > 1 ? 1 : 0
-                property real rows: 803
+                property real rows: 805
                 property real far_: crew.away ? 1 : 0
                 property matrix4x4 cam: fx.cam
                 property matrix4x4 pA: fx.pA

@@ -13,6 +13,7 @@ layout(binding = 2) uniform sampler2D names;    // for the backs: four rows
 layout(binding = 3) uniform sampler2D numbers;  // … and numbers, side by side
 layout(binding = 4) uniform sampler2D folk;
 layout(binding = 5) uniform sampler2D folds;
+layout(binding = 6) uniform sampler2D sides;  // the heads from the side, each bent to its body (court/bodies/sides.py)
 #include "common.glsl"
 
 vec3 glowOf(float w) {
@@ -32,20 +33,53 @@ float flames(float x, float y, float tall, float seed) {
 }
 
 vec3 skinOf(vec2 at, float lod) {  // a place in this one's row: across in 64 dots, down 0-1
-    vec3 c =
-        textureLod(folk, vec2(at.x / 12.0, (look + clamp(at.y, 0.004, 0.996)) * 0.25), lod).rgb;
+    vec3 c = textureLod(folk, vec2(at.x / 12.0, (look + clamp(at.y, 0.004, 0.996)) * 0.25), lod).rgb;
+    return c * c * (0.30 * c + 0.70);
+}
+
+vec3 sideOf(vec3 p, float lod) {
+    vec2 at = clamp(vec2(p.z + 0.075, 1.855 - p.y) / 0.29, 0.01, 0.99);
+    vec3 c = textureLod(sides, vec2((look + at.x) * 0.25, at.y), max(lod, 0.0)).rgb;
     return c * c * (0.30 * c + 0.70);
 }
 
 float crease(vec2 p, float back, float lod) {
-    vec2 a = vec2((clamp(back > 0.5 ? p.x : -p.x, -0.255, 0.255) + 0.26) / 0.52, (1.58 - clamp(p.y, 0.53, 1.57)) / 1.06);
+    vec2 a =
+        vec2((clamp(back > 0.5 ? p.x : -p.x, -0.255, 0.255) + 0.26) / 0.52, (1.58 - clamp(p.y, 0.53, 1.57)) / 1.06);
     return textureLod(folds, vec2((look * 2.0 + back + a.x) / 8.0, a.y), lod).r * 2.0 - 1.004;
 }
 
 float collar(vec3 p) {  // above it there is no shirt
     float x = abs(p.x);
-    return p.y - mix(1.545 + max(0.0, x - 0.080) * 1.6, 1.448 + x * 1.02 + max(0.0, x - 0.085) * 0.6,
-                     smoothstep(-0.03, 0.06, p.z));
+    return p.y - mix(1.541 + 0.8 * (x - 0.080 + length(vec2(x - 0.080, 0.022))),
+                     1.448 + x * 1.02 + max(0.0, x - 0.085) * 0.6, smoothstep(-0.03, 0.06, p.z));
+}
+
+// Where crown, eyes, nose, mouth and chin are on each body (court/bodies prints it), and in its picture, in dots down;
+// how wide eyes and head are, and the half width of the head in the picture. For each dot on the screen: the rings are
+// too coarse
+const float CROWN[4] = float[4](1.8326, 1.8379, 1.8458, 1.8399), EYES = 1.7190,
+            NOSE[4] = float[4](1.6737, 1.6743, 1.6856, 1.6831), MOUTH[4] = float[4](1.6444, 1.6454, 1.6484, 1.6495),
+            CHIN[4] = float[4](1.5950, 1.5923, 1.5997, 1.6028), EYE[4] = float[4](0.0315, 0.0334, 0.0361, 0.0347),
+            WIDE[4] = float[4](0.0755, 0.0799, 0.0865, 0.0832), HALF[4] = float[4](63.0, 65.0, 63.0, 64.0);
+const vec4 DOWN[4] =
+    vec4[4](vec4(30, 170, 197, 247), vec4(30, 173, 201, 249), vec4(24, 170, 194, 238), vec4(24, 169, 196, 244));
+
+vec2 faceOf(vec3 p, int l) {  // -0.5 to 0.5 across, 0 to 1 down
+    float a = abs(p.x), y = p.y, d;
+    vec4 at = DOWN[l];
+    if (y > EYES)
+        d = mix(131.0, at.x, (y - EYES) / (CROWN[l] - EYES));
+    else if (y > NOSE[l])
+        d = mix(131.0, at.y, (EYES - y) / (EYES - NOSE[l]));
+    else if (y > MOUTH[l])
+        d = mix(at.y, at.z, (NOSE[l] - y) / (NOSE[l] - MOUTH[l]));
+    else if (y > CHIN[l])
+        d = mix(at.z, at.w, (MOUTH[l] - y) / (MOUTH[l] - CHIN[l]));
+    else
+        d = at.w + (CHIN[l] - y) * 700.0;
+    a = a < EYE[l] ? a / EYE[l] * 33.0 : 33.0 + (a - EYE[l]) / (WIDE[l] - EYE[l]) * (HALF[l] - 33.0);
+    return vec2(-sign(p.x) * a / 256.0, d / 288.0);
 }
 
 float chin(vec3 p) {  // the neck in the shadow of it
@@ -61,7 +95,8 @@ vec3 fire(vec3 k, float z, float f, vec3 a, vec3 b, vec3 c) {
 void main() {
     if (far_ > 0.5) {
         float v = clamp(length(wp - cam[0].xyz) / 80.0, 0.0, 1.0) * 16777215.0;
-        fragColor = vec4(floor(v / 65536.0) / 255.0, floor(mod(v, 65536.0) / 256.0) / 255.0, floor(mod(v, 256.0)) / 255.0, 1.0);
+        fragColor =
+            vec4(floor(v / 65536.0) / 255.0, floor(mod(v, 65536.0) / 256.0) / 255.0, floor(mod(v, 256.0)) / 255.0, 1.0);
         return;
     }
     setup();
@@ -78,18 +113,33 @@ void main() {
          em = vec3(0), trim = mix(team, vec3(1.0, 0.62, 0.16), seat == 0 ? 0.42 : 0.12),
          deep = seat == 1 ? vec3(0.008, 0.035, 0.24) : black * 1.4, flesh = k;
     bool bare = true;
-    float gloss = 0.05, dark = clamp(0.62 + p.y * 0.30, 0.0, 1.0), lod = log2(f * 900.0) - 0.5, back = step(p.z, -0.005);
+    float gloss = 0.05, dark = clamp(0.62 + p.y * 0.30, 0.0, 1.0), lod = log2(f * 900.0) - 0.5,
+          back = step(p.z, -0.005);
     if (m == 1) {
-        vec2 g = vec2(clamp(0.5 - how.x, -0.226, 0.226), how.y);  // the pictures are looked at from the front
-        float v = g.y;
+        int l = int(look + 0.5);
+        vec2 g = faceOf(p, l);  // the pictures are looked at from the front
+        float v = g.y, most = mix(0.226, 0.150, smoothstep(0.70, 0.88, v)), wide = clamp(g.x, -0.205, 0.205);
+        g.x = clamp(g.x, -most, most);
         vec2 e = vec2(abs(g.x) - 0.130, v - 0.455);
         float joy = max(max(0.0, -pB[i].y), pD[i].z), beat = fract(cam[2].w * 0.27 + who * 0.37),
               shut = max(step(0.25, hurt + pC[i].w), smoothstep(0.024, 0.012, abs(beat - 0.5)));
-        v += joy * 0.018 * exp(-pow((abs(g.x) - 0.085) / 0.042, 2.0) - pow((v - 0.70) / 0.040, 2.0));
+        v += joy * (look > 1.5 ? 0.012 : 0.018) *
+             exp(-pow((abs(g.x) - 0.085) / 0.046, 2.0) - pow((v - DOWN[l].z / 288.0) / 0.040, 2.0));
         v -= shut * 0.048 * smoothstep(1.0, 0.7, length(e * vec2(14.0, 31.0)));
-        float z = p.z - 0.022, hair = look == 1.0 ? 0.0 : smoothstep(0.47, 0.36, how.y) * (look > 1.5 ? 0.050 : 0.030), side = smoothstep(-0.030, 0.022, z - hair);
-        vec3 x = skinOf(vec2((0.5 + g.x) * 4.0, v), lod), y = skinOf(vec2((1.5 - g.x) * 4.0, min(v, 0.80)), lod);
-        k = mix(mix(y, x, side), k, smoothstep(0.855, 0.93, v));
+        // the hairline runs from the temple down past the ear: before it the front picture, behind it the back one
+        float up = p.y - EYES, z = p.z - (l == 1 ? 0.0 : mix(-0.035, 0.052, smoothstep(-0.050, 0.050, up))),
+              soft_ = l == 1   ? 0.026
+                      : l == 0 ? 0.015
+                               : 0.009;
+        vec3 x = skinOf(vec2((0.5 + g.x) * 4.0, min(v, 0.90)), lod),
+             y = skinOf(vec2((1.5 - wide) * 4.0, min(v, 0.80)), lod);
+        float round_ = atan(abs(p.x), p.z - 0.042), far = lod + 0.97,
+              aside =
+                  smoothstep(0.60, 0.92, round_) * smoothstep(2.55, 2.05, round_) * smoothstep(0.018, 0.048, abs(p.x));
+        y = mix(mix(y, x, smoothstep(-soft_, soft_, z)), sideOf(p, far), aside);
+        k = mix(y, k, mix(smoothstep(CHIN[l] - 0.001, CHIN[l] - 0.016, p.y), smoothstep(1.616, 1.592, p.y), aside));
+        if (how.x > 1.5)  // an ear, a little darker where it is deep
+            k = sideOf(p, far) * (1.0 - 0.25 * clamp(how.x - 2.0, 0.0, 1.0));
         dark = chin(p);
         gloss = 0.05;
     } else if (m == 2) {
@@ -124,9 +174,11 @@ void main() {
                 em += vec3(1.0, 0.60, 0.08) * smoothstep(f, -f, z) * (0.06 + 0.8 * aura);
             }
             // the armhole: past the shoulder's end and near the arm. Trim along its edge, skin inside
-            float hole = max(0.184 - 0.034 * W - abs(p.x), length(vec2((p.y - 1.455) * 0.80, p.z)) - 0.086),
+            float hole = max(0.168 - 0.034 * W - abs(p.x), length(vec2((p.y - 1.455) * 0.80, p.z)) - 0.086),
                   edge = smoothstep(f, -f, hole);
-            q = mix(q, trim, max(max(smoothstep(f, -f, -c - 0.013 + 0.007 * smoothstep(-0.01, -0.05, p.z)), edge), smoothstep(f, -f, p.y - 0.998)));
+            q = mix(q, trim,
+                    max(max(smoothstep(f, -f, -c - 0.013 + 0.007 * smoothstep(-0.01, -0.05, p.z)), edge),
+                        smoothstep(f, -f, p.y - 0.998)));
             // the number, and on the back the name over it on a dark plate
             float s = back > 0.5 ? 1.0 : -1.0, half_ = 0.150 - 0.026 * W;
             vec2 no = vec2(p.x * s, p.y - (back > 0.5 ? 1.245 : 1.285)) / vec2(0.150, 0.1875) + 0.5;
@@ -141,8 +193,8 @@ void main() {
                 float rim = length(max(c2, 0.0)) + min(max(c2.x, c2.y), 0.0) - 0.010, plate = smoothstep(f, -f, rim);
                 if (plate > 0.0) {
                     vec2 at = vec2(u.x / (2.0 * half_) + 0.5, (clamp(u.y / 0.082 + 0.5, 0.03, 0.97) + who) * 0.25);
-                    float ink = smoothstep(0.12, 0.72,
-                                           textureLod(names, at, max(0.0, log2(f * 256.0 / half_) - 0.5)).a);
+                    float ink =
+                        smoothstep(0.12, 0.72, textureLod(names, at, max(0.0, log2(f * 256.0 / half_) - 0.5)).a);
                     q = mix(q, mix(vec3(0.012), team, smoothstep(-0.0040 - f, -0.0040 + f, rim)), plate);
                     em = em * (1.0 - plate) + vec3(0.42) * ink * plate;
                     q = mix(q, vec3(1.0), ink * plate);
@@ -157,10 +209,10 @@ void main() {
             em *= in_;
         }
     } else if (m == 3 || m == 4) {
-        float u = how.x * 6.2831853, v = clamp(how.y, 0.17, 0.76);
+        float u = how.x * 6.2831853, v = clamp(how.y, 0.27, 0.76);
         float i2 = 0.5 + 0.45 * sin(u), front = smoothstep(-0.25, 0.25, -cos(u));
         k = mix(k, mix(skinOf(vec2(9.0 + i2, v), lod), skinOf(vec2(8.0 + i2, v), lod), front),
-                smoothstep(0.02, 0.14, how.y));
+                smoothstep(0.02, 0.24, how.y));
         float band = abs(how.y - 0.725) - 0.030;
         if (band < f) {
             k = mix(k, team * (0.75 + 0.1 * sin(how.y * 1500.0)), smoothstep(f, -f, band));
@@ -172,7 +224,8 @@ void main() {
         dark = 1.0;
     } else if (m == 7 || m == 8) {
         float u = how.x * 6.2831853, i2 = 0.5 + 0.45 * sin(u), v = clamp(how.y, 0.49, 0.80);
-        k = mix(skinOf(vec2(11.0 + i2, v), lod), skinOf(vec2(10.0 + i2, v), lod), smoothstep(-0.25, 0.25, -cos(u))) * 1.2;
+        k = mix(skinOf(vec2(11.0 + i2, v), lod), skinOf(vec2(10.0 + i2, v), lod), smoothstep(-0.25, 0.25, -cos(u))) *
+            1.2;
         dark = mix(0.62, 1.0, smoothstep(0.40, 0.52, how.y));
         if (how.y > 0.775) {
             float y = how.y - 0.78;
@@ -188,7 +241,8 @@ void main() {
         if (m > 9) {
             float u = (how.x - 0.5) * 6.2831853, y = (0.86 - how.y) * 0.465,
                   z = flames(u * 0.112 + (m == 10 ? 0.0 : 0.4), y - 0.012, 0.19, 5.0);
-            k = fire(k, z, f, seat == 0 ? vec3(0.86, 0.07, 0.015) : team * 0.55, seat == 0 ? vec3(1.0, 0.34, 0.02) : team,
+            k = fire(k, z, f, seat == 0 ? vec3(0.86, 0.07, 0.015) : team * 0.55,
+                     seat == 0 ? vec3(1.0, 0.34, 0.02) : team,
                      seat == 0 ? vec3(1.0, 0.72, 0.10) : mix(team, vec3(1), 0.7));
             em += k * step(0.0, z) * (0.05 + aura * 0.8);
             k = mix(k, trim, smoothstep(f, -f, y - 0.010));
@@ -238,12 +292,14 @@ void main() {
         if (look > 2.5)
             k = vec3(0.016, 0.013, 0.012) * (1.0 + 1.2 * abs(sin(p.y * 260.0 + p.x * 90.0)));
         else
-            k = skinOf(vec2((1.0 + (124.0 + p.x * 1080.0) / 256.0) * 4.0, (166.0 - (p.y - 1.693) * 1080.0) / 288.0), lod);
+            k = skinOf(vec2((1.0 + (124.0 + p.x * 1080.0) / 256.0) * 4.0, (166.0 - (p.y - 1.693) * 1080.0) / 288.0),
+                       lod);
         gloss = 0.10;
         dark = 1.0;
     } else {
         bare = false;
-        k = m == 16 || how.y < 0.079 ? vec3(0.88) * (0.90 + 0.10 * noise(p.xy * 260.0 + p.z * 190.0)) : vec3(0.72, 0.03, 0.03);
+        k = m == 16 || how.y < 0.079 ? vec3(0.88) * (0.90 + 0.10 * noise(p.xy * 260.0 + p.z * 190.0))
+                                     : vec3(0.72, 0.03, 0.03);
         dark = 1.0;
     }
     dark *= clamp(0.72 + how.z * 0.28, 0.0, 1.0);

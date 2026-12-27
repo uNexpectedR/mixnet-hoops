@@ -13,7 +13,12 @@ layout(binding = 1) uniform sampler2D bodies;
 
 const float N = 81.0;
 const vec3 LO = vec3(-0.9, -0.05, -0.4);
-struct Bone { vec3 o; mat3 m; float l; };  // a place, three directions, the second along it, and how long it is
+
+struct Bone {
+    vec3 o;
+    mat3 m;
+    float l;
+};  // a place, three directions, the second along it, and how long it is
 
 #define J(m) m[int(who)].xyz
 
@@ -31,7 +36,9 @@ mat3 along(vec3 y, vec3 h) {
 
 mat3 half_(mat3 a, mat3 b, float k) { return lie(mix(a[0], b[0], k), mix(a[1], b[1], k)); }
 
-struct Limb { vec3 a, b, c, d; };
+struct Limb {
+    vec3 a, b, c, d;
+};
 
 Limb armOf(bool now, bool r) {
     float s = r ? 1.0 : -1.0;
@@ -79,8 +86,8 @@ Bone boneOf(int i, bool now) {
         if (i < 6) {  // the shoulder goes half the way the arm does
             if (now) {
                 Limb z = armOf(false, r);
-                mat3 stay = chest * transpose(lie(vec3(1, 0, 0), vec3(0, 1, 0))) *
-                            along(z.b - z.a, z.b - (z.a + z.c) * 0.5);
+                mat3 stay =
+                    chest * transpose(lie(vec3(1, 0, 0), vec3(0, 1, 0))) * along(z.b - z.a, z.b - (z.a + z.c) * 0.5);
                 u = half_(stay, u, 0.5);
             }
             return Bone(q.a, u, 1.0);
@@ -129,7 +136,7 @@ void main() {
     vec3 w = vec3(wt.xy, 0) / 255.0, p = vec3(0), m = vec3(0);
     w.z = max(0.0, 1.0 - w.x - w.y);
     for (int i = 0; i < 3; i++) {
-        if (w[i] < 0.004)
+        if (w[i] <= 0.0)  // (a small one counts as well: without it the point moves by millimetres)
             continue;
         int b = (id[i] + 5) / 10;
         Bone a = boneOf(b, false), c = boneOf(b, true);

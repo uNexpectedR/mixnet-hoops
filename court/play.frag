@@ -1,8 +1,8 @@
 #version 440
 #extension GL_GOOGLE_include_directive : enable
-// What moves on the court, painted over scene.frag's picture every frame: people (folk.frag's), balls, their shadows and mirror
-// images on the ground, the ring, the board, the net, fire, sparks, rain. Clear where there is nothing. Uniforms come
-// from ui/qml/Court.qml.
+// What moves on the court, painted over scene.frag's picture every frame: people (folk.frag's), balls, their shadows
+// and mirror images on the ground, the ring, the board, the net, fire, sparks, rain. Clear where there is nothing.
+// Uniforms come from ui/qml/Court.qml.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 
@@ -49,7 +49,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 hC;
     mat4 hD;  // … four more
     mat4 xA;
-    mat4 xB;  // four blasts: x y z, s since (-1 none); size, whose fire (4: two at once)
+    mat4 xB;     // four blasts: x y z, s since (-1 none); size, whose fire (4: two at once)
     float fury;  // how much the ring burns
     float rage;  // embers in the air
 };
@@ -320,8 +320,10 @@ void people(inout float t) {
     ivec2 at = ivec2(qt_TexCoord0 * vec2(textureSize(crewFar, 0)));
     float s = farOf(at);
     if (s >= FAR)  // the edge of somebody: as far as what is next to it
-        s = min(min(min(farOf(at + ivec2(1, 0)), farOf(at - ivec2(1, 0))), min(farOf(at + ivec2(0, 1)), farOf(at - ivec2(0, 1)))),
-                min(min(farOf(at + ivec2(1, 1)), farOf(at - ivec2(1, 1))), min(farOf(at + ivec2(1, -1)), farOf(at - ivec2(1, -1)))));
+        s = min(min(min(farOf(at + ivec2(1, 0)), farOf(at - ivec2(1, 0))),
+                    min(farOf(at + ivec2(0, 1)), farOf(at - ivec2(0, 1)))),
+                min(min(farOf(at + ivec2(1, 1)), farOf(at - ivec2(1, 1))),
+                    min(farOf(at + ivec2(1, -1)), farOf(at - ivec2(1, -1)))));
     if (s > t)
         return;
     acc = acc * (1.0 - c.a) + c;
