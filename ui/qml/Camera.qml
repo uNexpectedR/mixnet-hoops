@@ -162,7 +162,9 @@ QtObject {
     }
 
     function standings(dt) {
-        const a = 0.36 * Math.sin(time * 0.27), r = (9.4 + 0.5 * Math.sin(time * 0.19)) * wide;
+        // no further round, and no nearer, than keeps everybody in the picture
+        const a = 0.13 * Math.sin(time * 0.27),
+            r = Math.max(9.4 * wide, 6.1 / Math.max(0.40, 0.335 * court.aspect)) + 0.3 * Math.sin(time * 0.19);
         glide([Math.sin(a) * r, 2.6 + 0.4 * Math.sin(time * 0.33), 6.2 + Math.cos(a) * r, 0, 1.72, 5.6, 1], 1.8, dt,
             "standings", 0.6, false);
     }

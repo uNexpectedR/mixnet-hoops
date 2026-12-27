@@ -93,10 +93,12 @@ vec3 sky(vec3 d, float px) {
         c = mix(c, vec3(0.045, 0.19, 0.56), smoothstep(0.08, 0.55, h));
         c += vec3(1.0, 0.42, 0.12) * 0.42 * exp(-pow(az + 0.55, 2.0) * 2.0 - max(h, 0.0) * 7.0);
         float a = az + 0.55, r = length(vec2(a, h - 0.085));
-        c += vec3(1.6, 1.0, 0.5) * (smoothstep(0.036 + px, 0.036 - px, r) * 1.6 + 0.30 * exp(-r * 13.0));
-        vec2 q = vec2(az * 2.4, h * 10.0);
+        c = mix(c, vec3(1.25, 0.62, 0.20), 0.75 * exp(-r * 9.0));
+        c = mix(c, vec3(2.6, 1.55, 0.50), smoothstep(0.036 + px, 0.036 - px, r));
+        vec2 q = vec2(az * 3.6 + 2.0, h * 13.0);
         float n = noise(q) * 0.5 + noise(q * 2.3 + 4.0) * 0.28 + noise(q * 5.1 + 9.0) * 0.14 + noise(q * 11.0) * 0.08;
-        float cl = smoothstep(0.54, 0.78, n) * smoothstep(0.03, 0.14, h) * smoothstep(0.75, 0.25, h);
+        float cl = smoothstep(0.56, 0.80, n) * smoothstep(0.05, 0.16, h) * smoothstep(0.75, 0.25, h) *
+                   smoothstep(0.04, 0.20, r);
         c = mix(c, mix(vec3(1.05, 0.62, 0.46), vec3(1.0, 0.88, 0.80), smoothstep(0.52, 0.85, n)), cl * 0.62);
         float isle = 0.030 * noise(vec2(az * 7.0, 1.0)) + 0.012 * noise(vec2(az * 31.0, 2.0)) - 0.012;
         c = mix(c, vec3(0.34, 0.27, 0.36),
