@@ -121,6 +121,13 @@ Item {
         height: 1
     }
 
+    Image {      // what the four look like
+        id: folk_
+        source: "people.png"
+        mipmap: true
+        visible: false
+    }
+
     Item {
         id: picture
         anchors.fill: parent
@@ -160,6 +167,7 @@ Item {
             layer.smooth: true
             fragmentShader: "play.frag.qsb"
             property var names: sewn_
+            property var folk: folk_
             property real court: v.court
             property real detail: v.detail
             property real net: v.net
