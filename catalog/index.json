@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "repositoryName": "mixnet-hoops",
+  "generatedAt": "2026-12-27T01:26:04Z",
+  "packages": [
+    {
+      "name": "around_the_world_core",
+      "versions": [
+        {
+          "releasedAt": "2026-12-26T14:47:30Z",
+          "publisherRef": "around_the_world_core-v0.1.0",
+          "url": "https://github.com/uNexpectedR/mixnet-hoops/releases/download/v0.1.0/around_the_world_core.lgx",
+          "size": 47373369,
+          "sha256": "433675f73d424e8fcc97d722d1577af99a96b6e1ede65c0baf6a9d8e18b59453",
+          "rootHash": "89dbc89824e26acafea981d4b7745039b5c2c3a1e917e1abc024dda123ab58ef",
+          "manifest": {
+            "author": "",
+            "category": "games",
+            "dependencies": [],
+            "description": "MixNet Hoops on gamekit (the Logos game SDK): a free throw challenge, a three-point contest and a dunk contest for up to four, alone or two against two, over gamekit's real-time network (direct when possible, else through a relay found by Logos service discovery), with bots, and a relay of your own for other players; and a ranked game alone, recorded and checkable, with a leaderboard over Logos Delivery",
+            "display_name": "MixNet Hoops Core",
+            "hashes": {
+              "assets": "6645ef486a950fde93f556cad12e3c9a5ac75a7cdb5a6d01d3d85eddd08bd734",
+              "root": "89dbc89824e26acafea981d4b7745039b5c2c3a1e917e1abc024dda123ab58ef",
+              "variants": "66be47faad5511607de7b986ccbaed66d65d9a6d0ba56ba5c2b0b705c8020dcf",
+              "variants/darwin-arm64": "654f2f61dffd9abc6d9a34f473026803c23de61525036825c9cdd2c934a05d61",
+              "variants/linux-amd64": "6a7fdb046e676bf972de9cc01ddeb04b319437ef1350c34512fb3036fcc42d98",
+              "variants/linux-arm64": "5a27c916cd0cf0b627b866c89113d23cf6fdf7e7e227451f3e3fc9cba38e731f"
+            },
+            "icon": "assets/icon.png",
+            "main": {
+              "darwin-arm64": "around_the_world_core_plugin.dylib",
+              "linux-amd64": "around_the_world_core_plugin.so",
+              "linux-arm64": "around_the_world_core_plugin.so"
+            },
+            "manifestVersion": "0.6.0",
+            "name": "around_the_world_core",
+            "optional_dependencies": [
+              {
+                "name": "delivery_module",
+                "version": ">=0.4.0"
+              },
+              "rln_module"
+            ],
+            "type": "core",
+            "version": "0.1.0"
+          },
+          "icon": {
+            "path": "icons/96c240fd5016cdd1b3e68ea39db2512cc076d9030a84bd888da6b86385fb73c8.png",
+            "sha256": "96c240fd5016cdd1b3e68ea39db2512cc076d9030a84bd888da6b86385fb73c8",
+            "size": 22843
+          },
+          "urls": [
+            "https://github.com/uNexpectedR/mixnet-hoops/releases/download/v0.1.0/around_the_world_core.lgx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "around_the_world",
+      "versions": [
+        {
+          "releasedAt": "2026-12-26T14:47:17Z",
+          "publisherRef": "around_the_world-v0.1.0",
+          "url": "https://github.com/uNexpectedR/mixnet-hoops/releases/download/v0.1.0/around_the_world.lgx",
+          "size": 1497811,
+          "sha256": "9f527cdd62ab292908e35f9902e7bad38cba38c042d42a437c06f5ce1d35196c",
+          "rootHash": "33191292da63c4c2744a08204f1818883ed1536d94742e6be3fe7512ecce7e88",
+          "manifest": {
+            "author": "",
+            "category": "games",
+            "dependencies": [
+              {
+                "name": "around_the_world_core",
+                "version": ">=0.1.0"
+              }
+            ],
+            "description": "Basketball for up to four at one hoop, everyone alone or two against two. Free Throw Challenge: five rounds with wind, darkness and a heart that knocks your aim. Around the World: five spots on the three-point line, three balls from each, one clock. Dunk Contest: hit the keys in time, five judges. Ranked: Around the World alone, with wind and a leaderboard everybody can check. Pick a player, and your name is on the shirt. Join a game, or start one and send friends a code. Real-time and peer to peer. Built on gamekit, the Logos game SDK",
+            "display_name": "MixNet Hoops",
+            "hashes": {
+              "assets": "7a0c440761db485793de2ff8fa22b0d3572478334f2a08f300aeafbe54bac5b2",
+              "root": "33191292da63c4c2744a08204f1818883ed1536d94742e6be3fe7512ecce7e88",
+              "variants": "8b815239f4ee4672507a331d48e8ceda95a9feedbd480a782bcd55e928a2d2ea",
+              "variants/darwin-arm64": "02996796fa03afb4322701e3baf3b15851eb7bac85cb26576bd1ad4064ecface",
+              "variants/linux-amd64": "02996796fa03afb4322701e3baf3b15851eb7bac85cb26576bd1ad4064ecface",
+              "variants/linux-arm64": "02996796fa03afb4322701e3baf3b15851eb7bac85cb26576bd1ad4064ecface"
+            },
+            "icon": "assets/icon.png",
+            "main": {},
+            "manifestVersion": "0.6.0",
+            "name": "around_the_world",
+            "type": "ui_qml",
+            "version": "0.1.0",
+            "view": "qml/Main.qml"
+          },
+          "icon": {
+            "path": "icons/96c240fd5016cdd1b3e68ea39db2512cc076d9030a84bd888da6b86385fb73c8.png",
+            "sha256": "96c240fd5016cdd1b3e68ea39db2512cc076d9030a84bd888da6b86385fb73c8",
+            "size": 22843
+          },
+          "urls": [
+            "https://github.com/uNexpectedR/mixnet-hoops/releases/download/v0.1.0/around_the_world.lgx"
+          ]
+        }
+      ]
+    }
+  ]
+}

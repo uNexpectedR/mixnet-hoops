@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "name": "mixnet-hoops",
+  "displayName": "MixNet Hoops",
+  "description": "Real-time basketball for Logos Basecamp, for one to four players.",
+  "homepage": "https://github.com/uNexpectedR/mixnet-hoops",
+  "indexUrl": "https://raw.githubusercontent.com/uNexpectedR/mixnet-hoops/main/catalog/index.json",
+  "trustedSigners": []
+}

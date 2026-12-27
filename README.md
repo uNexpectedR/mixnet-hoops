@@ -14,8 +14,16 @@ bots, against each other, or two against two. A fourth, Ranked, is played alone 
 
 ## Install
 
-1. Download `around_the_world_core.lgx` and `around_the_world.lgx` from the latest release.
-2. Open Basecamp's package manager and install both, the core first.
+1. In Basecamp, open **Settings > Package Repositories** and add this address:
+
+   ```text
+   https://raw.githubusercontent.com/uNexpectedR/mixnet-hoops/main/logos-repo.json
+   ```
+
+2. Open **Applications**, pick **MixNet Hoops** and install it. The packages are not signed, so Basecamp asks first.
+
+Or download `around_the_world_core.lgx` and `around_the_world.lgx` from the latest release and install both by hand, the
+core first.
 
 The packages are for macOS (Apple chips) and Linux (x86_64 and arm64). Everybody in a game needs the same version. Only
 the leaderboard needs more: Logos Delivery 0.4 or newer (`delivery_module`), from Basecamp's package manager.
@@ -196,6 +204,7 @@ four spots shows that the time has really passed.
 | `ui/qml/FreeThrows.qml`, `Mood.qml` | The free throws' display, and their light and heartbeat |
 | `ui/qml/Wind.qml` | The wind in the free throws and in Ranked |
 | `ui/qml/Court.qml`, `Place.qml`, `Camera.qml`, `Joints.js` | Drawing the court, the camera, and the players' movements |
+| `logos-repo.json`, `catalog/` | The address for Basecamp's package manager, and the packages it lists |
 
 ## Licence
 
