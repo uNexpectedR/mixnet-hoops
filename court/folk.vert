@@ -123,21 +123,19 @@ Bone boneOf(int i, bool now) {
         }
         mat3 f = along(q.c - q.b, h);
         float l = length(q.c - q.b);
-        if (i < 10)
-            return Bone(q.b, f, l, 0.0);
-        // palms look at each other, whatever the hands are at
-        mat3 w = along(q.d, now ? vec3(-s, -0.10, 0.30) : palm(s));
+        // palms look at each other, and ahead when the hands are up
+        mat3 w = along(q.d, now ? mix(vec3(-s, -0.10, 0.10), vec3(-s, -0.10, 0.35), smoothstep(-0.1, 0.7, q.d.y))
+                                : palm(s));
         if (i > 11)
             return Bone(q.c, w, 1.0, 0.0);
-        if (now) {  // and the forearm turns with them, half way
+        float t = 0.0;
+        if (now) {  // the forearm turns with them, more and more towards the wrist
             Limb z = armOf(false, r);
             mat3 f0 = along(z.c - z.b, z.b - (z.a + z.c) * 0.5), w0 = along(z.d, palm(s));
-            mat3 t = w * transpose(w0) * f0;
-            vec3 x = t[0] - f[1] * dot(t[0], f[1]);
-            if (dot(x, x) > 0.04)
-                f = lie(mix(f[0], normalize(x), dot(x, f[0]) > -0.3 ? 0.5 : 0.0), f[1]);
+            vec3 x = (w * transpose(w0) * f0)[0];
+            t = atan(dot(x, f[2]), dot(x, f[0]));
         }
-        return Bone(q.b, f, l, 0.0);
+        return Bone(q.b, f, l, t);
     }
     Limb q = legOf(now, r);
     vec3 k = q.b - (q.a + q.c) * 0.5;

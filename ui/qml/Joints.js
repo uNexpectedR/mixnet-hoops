@@ -112,24 +112,24 @@ function one(who, k, g, c, m, f, time) {
             aR = mix(aR, r, t);
         }
     };
-    to([-0.21, 1.90 + j, 0.30], [0.09, 1.95 + j, 0.43], after);
+    to([-0.18, 1.96 + j, 0.33], [0.15, 2.03 + j, 0.38], after);
     const hang = [0.285 - 0.014 * W, -0.082, 0.085];
     to([-hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] + 0.030 * sway],
         look === 3 ? [0.205, H + 0.085, 0.045] : [hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
-    to([-0.43, H + 1.05, 0.10], [0.43, H + 1.05, 0.10], joy);
+    to([-0.53, H + 1.05, 0.12], [0.53, H + 1.05, 0.12], joy);
     if (f) {
         aR = reach(sR, mix(aR, [f[0], f[1], f[2]], f[3]));
         aL = reach(sL, mix(aL, [f[4], f[5], f[6]], f[7]));
     }
     to([-0.30, H + 0.08, 0.16], [0.25, m[1], 0.36], drib);
     to([-0.52, H + 0.40, 0.16], [0.50, H + 0.30, 0.05], hit * 0.8);
-    to([-0.40, H + 0.80, 0.10], [0.40, H + 0.80, 0.10], flex);
+    to([-0.52, H + 1.03, 0.12], [0.52, H + 1.03, 0.12], flex);
     to([-0.22, 0.34, 0.24], [0.22, 0.34, 0.24], down);
-    const wayL = unit(-0.75 + 0.40 * run, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
-            0.25 * up - 0.95 * run - 0.4 * drib - 0.9 * rest),
-        wayR = unit(0.6 - 0.25 * run, -0.75 + 0.65 * up + 0.4 * joy + 0.6 * rest,
-            0.45 * up - 0.95 * run - (look === 3 ? 0.45 : 0.9) * rest);
+    const wayL = unit(-0.75 + 0.40 * run + 0.45 * up, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
+            0.75 * up - 0.95 * run - 0.4 * drib - 0.9 * rest),
+        wayR = unit(0.6 - 0.25 * run - 0.30 * up, -0.75 + 0.65 * up + 0.4 * joy + 0.6 * rest,
+            0.75 * up - 0.95 * run - (look === 3 ? 0.45 : 0.9) * rest);
     let eL = kneel(sL, aL, 0.311, 0.277, wayL), eR = kneel(sR, aR, 0.311, 0.277, wayR);
     {      // an arm that goes up takes the shoulder along, up and in; the hand stays where it is
         const spine = from(pel, che), across = from(sL, sR);
@@ -149,6 +149,10 @@ function one(who, k, g, c, m, f, time) {
     }
     const dL = from(eL, aL);
     let dR = from(eR, aR);
+    if (after > 0) {      // the wrist follows the ball
+        const h = mix(dR, [0, -0.25, 1], 0.5 * after);
+        dR = unit(h[0], h[1], h[2]);
+    }
     if (look === 3) {
         const h = mix(dR, [-0.45, -0.55, 0.70], rest);
         dR = unit(h[0], h[1], h[2]);
