@@ -54,7 +54,7 @@ function one(who, k, g, c, m, f, time) {
     const H = 0.98 - 0.22 * load + j - 0.045 * A + 0.028 * run * (st * st - sp * sp) / Math.max(0.01, A * A),
         lean = 0.13 * load + 0.13 * run - 0.03 * up + 0.06 * after - 0.05 * joy;
     let pel = [0.036 * sway, H, -0.10 * load], che = [0.012 * sway, H + 0.43 + breath, lean * 0.9],
-        hea = [0.020 * sway, H + 0.735 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
+        hea = [0.020 * sway, H + 0.77 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
     if (f) {
         che[2] += f[10];
         hea[2] += f[10] * 1.5;
@@ -100,8 +100,8 @@ function one(who, k, g, c, m, f, time) {
         }
     };
     to([-0.21, 1.90 + j, 0.30], [0.09, 1.95 + j, 0.43], after);
-    to([-0.285 + 0.022 * sway, H - 0.082 + breath, 0.085 + 0.030 * sway],
-        look === 3 ? [0.205, H + 0.085, 0.045] : [0.285 + 0.022 * sway, H - 0.082 + breath, 0.085 - 0.030 * sway],
+    to([-0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 + 0.030 * sway],
+        look === 3 ? [0.205, H + 0.085, 0.045] : [0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
     to([-0.46, H + 0.98, 0.10], [0.46, H + 0.98, 0.10], joy);
     if (f) {
