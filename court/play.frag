@@ -77,7 +77,8 @@ layout(std140, binding = 0) uniform buf {
     float rage;  // embers in the air
 };
 
-layout(binding = 1) uniform sampler2D names;  // the names for the shirts: four rows
+layout(binding = 1) uniform sampler2D names;    // the names for the shirts: four rows
+layout(binding = 2) uniform sampler2D numbers;  // and the numbers, side by side
 #include "common.glsl"
 vec4 acc = vec4(0);
 vec2 UV;
@@ -368,7 +369,7 @@ float smin(float a, float b, float k) {
     return min(a, b) - h * h * k * 0.25;
 }
 
-const float HS = 1.16;  // heads and hands are a little larger than life
+const float HS = 1.06;  // heads are a little larger than life
 
 // a limb with a muscle, a third of the way down
 float meat(vec3 p, vec3 a, vec3 b, float r, float s, float more) {
@@ -420,11 +421,11 @@ vec3 headed(vec3 p) {
 
 float shoe_(vec3 p, float x) {
     const vec3 f = vec3(0);
-    float up = smin(limb(p, f + vec3(0, -0.030, -0.052), f + vec3(x, -0.040, 0.132), 0.060, 0.047),
-                    limb(p, f + vec3(0, 0, -0.030), f + vec3(0, 0.082, -0.030), 0.054, 0.052), 0.03);
+    float up = smin(limb(p, f + vec3(0, -0.030, -0.052), f + vec3(x, -0.046, 0.128), 0.057, 0.040),
+                    limb(p, f + vec3(0, 0, -0.030), f + vec3(0, 0.044, -0.032), 0.052, 0.047), 0.035);
     vec2 q = p.xz - f.xz - vec2(0, -0.050), w = vec2(x, 0.188);
     float h = clamp(dot(q, w) / dot(w, w), 0.0, 1.0);
-    return min(up, max(length(q - w * h) - mix(0.064, 0.056, h), abs(p.y - f.y + 0.076) - 0.015));
+    return min(up, max(length(q - w * h) - mix(0.060, 0.052, h), abs(p.y - f.y + 0.078) - 0.013));
 }
 
 // which parts this ray can meet at all: 1 trunk, 2 head, 4 and 8 the arms, 16 and 32 the legs. The rest isn't even
@@ -432,7 +433,7 @@ float shoe_(vec3 p, float x) {
 int PARTS;
 
 float body(vec3 p, out float m) {  // what is far from here is only kept at arm's length
-    float skin = 9.0, pad = 9.0, shoe = 9.0, hair = 9.0, shorts = 9.0, th = 1.05 - 0.19 * W, l = length(p - eL),
+    float skin = 9.0, shoe = 9.0, hair = 9.0, shorts = 9.0, th = 1.05 - 0.19 * W, l = length(p - eL),
           r = length(p - eR);
     if ((PARTS & 4) != 0) {
         if (l < 0.62)
@@ -486,14 +487,6 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
             skin = min(skin, leg(p, left ? hL : hR, k, f, th));
             if (two == 48)
                 skin = min(skin, o < 0.10 ? leg(p, left ? hR : hL, k2, f2, th) : limb(p, k2, f2, 0.10, 0.08));
-            if ((two & 16) != 0)
-                pad = max(min(limb(p, mix(hL, kL, 0.70), kL, 0.076 * th, 0.063 * th),
-                              limb(p, kL, mix(kL, fL, 0.30), 0.063 * th, 0.066 * th)),
-                          abs(dot(p - kL, normalize(fL - hL))) - 0.098);
-            if ((two & 32) != 0)
-                pad = min(pad, max(min(limb(p, mix(hR, kR, 0.70), kR, 0.076 * th, 0.063 * th),
-                                       limb(p, kR, mix(kR, fR, 0.30), 0.063 * th, 0.066 * th)),
-                                   abs(dot(p - kR, normalize(fR - hR))) - 0.098));
             float a = (two & 16) != 0 ? distance(p, fL) : 9.0, b = (two & 32) != 0 ? distance(p, fR) : 9.0;
             shoe = min(a, b) < 0.36 ? min(shoe_(foot(p, a < b), a < b ? -0.012 : 0.012), max(max(a, b) - 0.21, 0.012))
                                     : min(a, b) - 0.21;
@@ -507,16 +500,16 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
         if (far > R + 0.10)
             skin = min(skin, (far - R) * HS);
         else {
-            float face = length(q * vec3(1.10 + 0.05 * W, 0.94, 1.0) + vec3(0, 0, 0.006)) - 0.120;
+            float face = length(q * vec3(1.15 + 0.07 * W, 0.93, 1.0) + vec3(0, 0, 0.006)) - 0.120;
             face = smin(face,
                         limb(q, vec3(0, -0.050, 0.030), vec3(0, -0.084 + 0.004 * W, 0.060), 0.066 - 0.010 * W,
                              0.034 - 0.009 * W),
                         0.05);
             if (detail > 0.5) {
                 vec3 g = vec3(abs(q.x), q.yz);
-                face = smin(face, length(g - vec3(0.044, -0.030, 0.066)) - 0.043, 0.03);
+                face = smin(face, length(g - vec3(0.043 - 0.003 * W, -0.024, 0.066)) - 0.040 + 0.004 * W, 0.03);
                 face = -smin(-face, length((g - vec3(0.041, 0.010, 0.137)) * vec3(0.8, 1.15, 1.0)) - 0.026, 0.02);
-                face = min(face, length((g - vec3(0.112 - 0.004 * W, -0.008, -0.004)) * vec3(1.7, 1.0, 1.25)) - 0.029);
+                face = min(face, length((g - vec3(0.107 - 0.007 * W, -0.008, -0.004)) * vec3(1.7, 1.0, 1.25)) - 0.029);
                 face = smin(
                     face,
                     min(limb(q, vec3(0, 0.012, 0.106), vec3(0, -0.021, 0.126 - 0.003 * W), 0.008, 0.0145 - 0.003 * W),
@@ -529,24 +522,27 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
                                        0.058 - 0.012 * W),
                                   0.03));
             bool hat = cam[3].w > 0.5 && K != 4;
-            float band = max(length(q * vec3(1.06, 0.94, 1.0) - vec3(0, 0, -0.004)) - 0.1295,
-                             abs(q.y - 0.072 + q.z * 0.06) - 0.021);
-            // a flat top
+            // where the hair starts, round the face and behind the ears; it is thin there
+            float from = q.y - (LOOK == 0 ? 0.006 : LOOK == 1 ? 0.010 : -0.004) - max(q.z, -0.075) * 0.88 +
+                         (LOOK > 1 ? 0.9 : 0.35) * q.x * q.x,
+                  thin = (LOOK == 1 ? 0.024 : 0.015) * smoothstep(LOOK == 1 ? 0.034 : 0.045, 0.0, from);
+            // short, longer on top
             if (LOOK == 0) {
                 float a = atan(q.x, q.z + 0.01),
-                      side = length(vec2(q.x * 1.06, (q.z + 0.008) * 0.96)) - 0.116 - 0.10 * max(0.0, q.y - 0.09) -
-                             0.0022 * sin(a * 34.0) * smoothstep(0.02, 0.09, q.y),
-                      lid = q.y - 0.190 + q.z * 0.10 - 0.003 * sin(q.x * 90.0);
-                hair = max(-smin(-side, -lid, 0.03), -(q.y - 0.010 - q.z * 0.80));
+                      side = length(vec2(q.x * 1.10, (q.z + 0.008) * 0.96)) - 0.114 - 0.05 * max(0.0, q.y - 0.09) -
+                             0.0012 * sin(a * 47.0) * smoothstep(0.05, 0.10, q.y),
+                      lid = q.y - 0.156 + q.z * 0.06 + q.x * q.x * 1.6 - 0.0014 * sin(q.x * 130.0 + q.z * 40.0);
+                hair = max(-smin(-side, -lid, 0.045), -from) + thin;
             } else if (LOOK == 1)
-                hair = max(length(q * vec3(1.02, 1.0, 1.0) - vec3(0, 0.066, -0.020)) - 0.142 -
-                               0.0100 * sin(q.x * 78.0 + 1.0) * sin(q.y * 78.0) * sin(q.z * 78.0) -
-                               0.004 * sin(q.x * 141.0) * sin(q.y * 137.0 + 2.0),
-                           -(q.y - 0.025 - q.z * 0.80));  // curls
+                hair = max(length(q * vec3(1.08, 1.0, 1.0) - vec3(0, 0.046, -0.016)) - 0.132 -
+                               0.0060 * sin(q.x * 104.0 + 1.0) * sin(q.y * 104.0) * sin(q.z * 104.0) -
+                               0.003 * sin(q.x * 171.0) * sin(q.y * 167.0 + 2.0),
+                           -from) + thin;  // curls
             else {
-                hair = max(length(q * vec3(1.06, 0.90, 0.97) - vec3(0, 0.010, -0.012)) - 0.1305 -
-                               (LOOK == 3 ? 0.0055 * abs(sin(q.x * 75.0)) : 0.0016 * sin(q.x * 170.0 + q.y * 30.0)),
-                           -(q.y - 0.004 - q.z * 0.80));
+                hair = max(length(q * vec3(1.13, 0.90, 0.97) - vec3(0, 0.010, -0.012)) - 0.1305 -
+                               (LOOK == 3 ? 0.0042 * abs(sin(q.x * 88.0))
+                                          : 0.0010 * sin(q.x * 210.0 + q.y * 30.0) - 0.0035 * exp(-q.x * q.x * 9000.0)),
+                           -from) + thin;
                 float sway = 0.02 * sin(cam[2].w * 3.0 + float(WHO)) + 0.10 * pB[WHO].z - 0.05 * pE[WHO].z;
                 // a high tail
                 if (LOOK == 2)
@@ -574,8 +570,7 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
                 float cap = min(max(length(q * vec3(1.02, 0.80, 0.97) - vec3(0, 0.02, 0)) - 0.138, 0.02 - q.y),
                                 length(q - vec3(0.02, 0.215, -0.03)) - 0.042);
                 hair = min(LOOK > 1 ? max(hair, q.y - 0.02) : 9.0, cap);
-            } else
-                hair = min(hair, band);
+            }
             hair *= HS;
         }
     }
@@ -588,10 +583,6 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
     if (shorts < d) {
         d = shorts;
         m = 3.0;
-    }
-    if (pad < d) {
-        d = pad;
-        m = 6.0;
     }
     if (shoe < d) {
         d = shoe;
@@ -648,34 +639,6 @@ float tongue(float x, float y, float tall, float seed) {
     float v = y / tall;
     x += 0.012 * sin(v * 6.0 + x * 40.0);
     return 0.30 + 1.05 * noise(vec2(x * 17.0 + seed, v * 0.7 + seed)) - v;
-}
-
-float digit(vec2 p, int n, float f, float w) {              // block numbers, a hand high
-    int b = n == 0 ? 7 : n == 1 ? 79 : n == 2 ? 109 : 111;  // 7, 3, 5, 9 in seven strokes
-    vec2 h = vec2(0.045, 0.085);
-    float e = 9.0;
-    vec2 q = abs(p);
-    if ((b & 1) != 0)
-        e = min(e, max(q.x - h.x, abs(p.y - h.y)));
-    if ((b & 8) != 0)
-        e = min(e, max(q.x - h.x, abs(p.y + h.y)));
-    if ((b & 64) != 0)
-        e = min(e, max(q.x - h.x, q.y));
-    if ((b & 2) != 0)
-        e = min(e, max(abs(p.x - h.x), abs(p.y - h.y * 0.5) - h.y * 0.5));
-    if ((b & 4) != 0)
-        e = min(e, max(abs(p.x - h.x), abs(p.y + h.y * 0.5) - h.y * 0.5));
-    if ((b & 16) != 0)
-        e = min(e, max(abs(p.x + h.x), abs(p.y + h.y * 0.5) - h.y * 0.5));
-    if ((b & 32) != 0)
-        e = min(e, max(abs(p.x + h.x), abs(p.y - h.y * 0.5) - h.y * 0.5));
-    // a seven leans
-    if (n == 0) {
-        e = max(q.x - h.x, abs(p.y - h.y));
-        vec2 a = vec2(h.x, h.y), g = p - a, k = vec2(-0.022, -h.y) - a;
-        e = min(e, max(length(g - k * clamp(dot(g, k) / dot(k, k), 0.0, 1.0)), -h.y - w - p.y));
-    }
-    return smoothstep(w + f, w - f, e);
 }
 
 void people(vec3 o, vec3 d, inout float t, float px) {
@@ -810,7 +773,7 @@ void people(vec3 o, vec3 d, inout float t, float px) {
                           goat = smoothstep(0.0125, 0.0055, ringd) * smoothstep(-0.026, -0.036, z.y);
                     goat = max(goat, smoothstep(0.018, 0.010, length((z.xy + vec2(0, 0.098)) * vec2(0.8, 0.8))));
                     k = mix(k, vec3(0.055, 0.028, 0.016),
-                            max(goat * 0.88, jaw * 0.42) * (0.88 + 0.12 * sin(z.x * 900.0) * sin(z.y * 900.0)));
+                            max(goat * 0.88, jaw * 0.42) * (0.80 + 0.20 * noise(z.xy * vec2(620.0, 260.0))));
                 }
                 k = mix(k, lip, 0.9 * smoothstep(g, -g, lips));
                 float gap = max(abs(bow) - gape, abs(mo.x) - wide);
@@ -826,8 +789,10 @@ void people(vec3 o, vec3 d, inout float t, float px) {
             if (onR < 0.010 && length(p - che) > 0.12) {
                 float v = dot(p - sR, eR - sR) / dot(eR - sR, eR - sR), w2 = min(v - 0.42, 0.56 - along),
                       far = w2 * 0.3;
-                if (w2 > 0.0)
+                if (w2 > 0.0) {
                     k = mix(black * 1.7, trim, stroke(far - 0.004, 0.004, f));
+                    bare = false;
+                }
                 if (along > 0.78 && along < 0.97)
                     k = team * 0.85;
             }
@@ -882,10 +847,14 @@ void people(vec3 o, vec3 d, inout float t, float px) {
             }
             if (!bare) {
                 vec2 no = vec2(n.z < 0.0 ? mid : -mid, p.y - che.y + (n.z < 0.0 ? 0.158 : 0.062));
-                float edge = digit(no, i, f, 0.031);
-                k = mix(k, black, edge);
-                em *= 1.0 - edge;
-                k = mix(k, vec3(0.92), digit(no, i, f, 0.017));
+                no = no / vec2(0.165, 0.206) + 0.5;
+                if (no.x > 0.0 && no.x < 1.0 && no.y > 0.0 && no.y < 1.0) {
+                    vec4 ink =
+                        textureLod(numbers, vec2((float(i) + no.x) * 0.25, 1.0 - no.y), max(0.0, log2(f * 1550.0)));
+                    k = mix(k, black, ink.a);
+                    k = mix(k, vec3(0.92), ink.r);
+                    em *= 1.0 - ink.a;
+                }
                 // the name on a dark plate, over the number
                 if (n.z < 0.0) {
                     float half_ = 0.146 - 0.026 * W;
@@ -920,17 +889,17 @@ void people(vec3 o, vec3 d, inout float t, float px) {
         } else if (m == 4.0) {
             bool l = distance(p, fL) < distance(p, fR);
             vec3 z = foot(p, l);
-            k = mix(team * 0.75, black * 1.5, smoothstep(-0.004, 0.004, z.y + 0.030 + 0.22 * (z.z - 0.03)));
-            if (z.z > 0.01 && z.z < 0.085 && abs(z.x) < 0.030)
-                k = mix(k, team, stroke(fract((z.z - z.y) * 34.0) / 34.0 - 0.0147, 0.0045, f));
-            k = mix(k, white, stroke(z.y + 0.030 + 0.22 * (z.z - 0.03), 0.005, f));
+            k = vec3(0.74, 0.73, 0.72);
+            float wave = z.y + 0.026 + 0.018 * sin(z.z * 26.0 + 0.4);
+            k = mix(k, team * 0.9, stroke(wave, 0.0085, f) * step(0.025, abs(z.x)) * smoothstep(0.110, 0.095, z.z));
+            k = mix(k, team * 0.9, smoothstep(0.022, 0.026, z.y));
+            if (z.z > 0.01 && z.z < 0.085 && abs(z.x) < 0.028)
+                k = mix(k * 0.80, vec3(0.95), stroke(fract((z.z - z.y) * 40.0) / 40.0 - 0.0125, 0.0042, f));
             if (z.y < -0.062) {
-                k = team * 0.9;
-                em += team * (K > 2 ? 0.9 : 0.12) + team * aura;
+                k = mix(vec3(0.86), team * 0.8, smoothstep(-0.078, -0.081, z.y));
+                em += team * (K > 2 ? 0.5 : 0.06) * step(z.y, -0.079) + team * aura;
             }
-        } else if (m == 6.0)
-            k = black * 1.6 + 0.004 * sin(p.y * 420.0);
-        else if (m == 5.0) {
+        } else if (m == 5.0) {
             vec3 z = headed(p);
             if (cam[3].w > 0.5 && K != 4)
                 k = z.y < 0.018                  ? (LOOK == 2 ? vec3(0.80, 0.48, 0.14) : vec3(0.03, 0.02, 0.02))
@@ -944,21 +913,18 @@ void people(vec3 o, vec3 d, inout float t, float px) {
                                       mix(0.75, 1.0, smoothstep(0.02, 0.09, z.y))
                     : LOOK == 3 ? vec3(0.055, 0.028, 0.020)
                                 : vec3(0.050, 0.028, 0.020);
+                if (LOOK == 0)
+                    k = mix(flesh * 0.62, k, smoothstep(-0.055, 0.075, z.y));
                 if (LOOK == 3 && (abs(z.y + 0.300) < 0.012) || LOOK == 2 && length(z - vec3(0, 0.152, -0.080)) < 0.040)
                     k = team;
-                if (abs(z.y - 0.072 + z.z * 0.06) < 0.0225 &&
-                    length(z * vec3(1.06, 0.94, 1.0) - vec3(0, 0, -0.004)) < 0.1312) {
-                    k = mix(team * 0.9, trim, stroke(abs(z.y - 0.072 + z.z * 0.06) - 0.017, 0.002, f));
-                    em += team * (0.05 + aura);
-                }
             }
         }
         // light through skin
         float dark = clamp(0.45 + p.y * 0.5, 0.45, 1.0) * (0.55 + 0.45 * smoothstep(0.0, 0.10, body(p + n * 0.10, x)));
         vec3 nw = vec3(n.x * cs + n.z * sn, n.y, n.x * sn - n.z * cs), c = lit(k, nw, d,
-                                                                               m == 4.0   ? 0.3
-                                                                               : bare     ? 0.16
-                                                                               : m == 5.0 ? 0.12
+                                                                               m == 4.0   ? 0.14
+                                                                               : bare     ? 0.07
+                                                                               : m == 5.0 ? 0.07
                                                                                           : 0.05) *
                                                                                dark +
                                                                            em;

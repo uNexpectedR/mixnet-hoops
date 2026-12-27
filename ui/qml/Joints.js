@@ -54,7 +54,7 @@ function one(who, k, g, c, m, f, time) {
     const H = 0.98 - 0.22 * load + j - 0.045 * A + 0.028 * run * (st * st - sp * sp) / Math.max(0.01, A * A),
         lean = 0.13 * load + 0.13 * run - 0.03 * up + 0.06 * after - 0.05 * joy;
     let pel = [0.036 * sway, H, -0.10 * load], che = [0.012 * sway, H + 0.43 + breath, lean * 0.9],
-        hea = [0.020 * sway, H + 0.77 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
+        hea = [0.020 * sway, H + 0.755 + 0.02 * up + breath, lean + 0.03 - 0.02 * joy];
     if (f) {
         che[2] += f[10];
         hea[2] += f[10] * 1.5;

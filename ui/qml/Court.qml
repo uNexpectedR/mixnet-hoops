@@ -121,6 +121,44 @@ Item {
         height: 1
     }
 
+    Item {      // the numbers, side by side: white, on a dark rim
+        id: digits
+        width: 512
+        height: 160
+        visible: false
+
+        Repeater {
+            model: ["7", "3", "5", "9"]
+
+            Text {
+                required property int index
+                required property string modelData
+                width: 128
+                height: 160
+                x: index * 128
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: modelData
+                color: "white"
+                style: Text.Outline
+                styleColor: "black"
+                font.pixelSize: 158
+                font.weight: Font.Black
+            }
+        }
+    }
+
+    ShaderEffectSource {
+        id: digits_
+        sourceItem: digits
+        textureSize: Qt.size(1024, 320)
+        mipmap: true
+        smooth: true
+        visible: false
+        width: 1
+        height: 1
+    }
+
     Item {
         id: picture
         anchors.fill: parent
@@ -160,6 +198,7 @@ Item {
             layer.smooth: true
             fragmentShader: "play.frag.qsb"
             property var names: sewn_
+            property var numbers: digits_
             property real court: v.court
             property real detail: v.detail
             property real net: v.net
