@@ -1,7 +1,7 @@
 # A player from pictures
 
 These scripts make a 3D model, `player-1.glb`, from pictures of one man, and from that the two images the game draws:
-`ui/qml/player.png` (points, bones, and the order of the triangles) and `ui/qml/player-paint.png`. The starting form is
+`ui/qml/player.png` (points, bones, and the order of the triangles) and `ui/qml/player-paint.jpg`. The starting form is
 MakeHuman's body (CC0, see `../README.md`). The pictures themselves are not in the repository.
 
 ## Pictures
@@ -43,6 +43,10 @@ and 4 to a woman's proportions (its shoulder width must agree with `Joints.js` a
 `WORK` has two more files, both in the layout of `head.rgb`:
 
 - `hair.gray`: 2000 x 1125 x 1 bytes, where hair is. Needed for fair hair and dark skin, which brightness cannot tell apart.
+- `front.rgb` (512 x 512) and `side.rgb` (1000 x 1000, looking left): the two pictures of a woman's head. `game.py <model.glb>
+  <work folder>` lays them on the model (`head.py`, pairs of points in `man.py`) and adds the long hair (`figure.py`). It
+  needs Pillow for the JPEG.
+- `hairfill.rgb`: the same as `headfill.rgb` for hair alone.
 - `headfill.rgb`: `head.rgb` with its colours carried on past the outline, so that no background gets onto the head.
 
 ## Numbers
@@ -64,7 +68,7 @@ and 4 to a woman's proportions (its shoulder width must agree with `Joints.js` a
 | movement | shoulder, upper arm and the knees' two lengths (`court/folk.vert`, `ui/qml/Joints.js`) | the resting joints in `armOf`, `legOf`, `palm` and `common.py`; lengths of thigh and shin in `kneel` |
 
 `Joints.js` and `folk.vert` do this for `look` 0 only: a second model needs the same condition for its number, and its
-own place for `player.png` and `player-paint.png`.
+own place for `player.png` and `player-paint.jpg`.
 
 ## Checks, and what they do not tell
 

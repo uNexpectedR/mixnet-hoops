@@ -170,7 +170,7 @@ Item {
 
     Image {
         id: paint1_
-        source: "player-paint.png"
+        source: "player-paint.jpg"
         mipmap: true
         visible: false
     }
@@ -184,7 +184,7 @@ Item {
 
     Image {
         id: paint2_
-        source: "player2-paint.png"
+        source: "player2-paint.jpg"
         mipmap: true
         visible: false
     }
@@ -198,7 +198,7 @@ Item {
 
     Image {
         id: paint3_
-        source: "player3-paint.png"
+        source: "player3-paint.jpg"
         mipmap: true
         visible: false
     }
@@ -212,7 +212,7 @@ Item {
 
     Image {
         id: paint4_
-        source: "player4-paint.png"
+        source: "player4-paint.jpg"
         mipmap: true
         visible: false
     }
@@ -220,8 +220,8 @@ Item {
     readonly property var players: [
         {points: player1_, paint: paint1_, rows: 64, strip: 31854},
         {points: player2_, paint: paint2_, rows: 63, strip: 31724},
-        {points: player3_, paint: paint3_, rows: 64, strip: 31878},
-        {points: player4_, paint: paint4_, rows: 64, strip: 31806}]
+        {points: player3_, paint: paint3_, rows: 68, strip: 32573},
+        {points: player4_, paint: paint4_, rows: 68, strip: 32598}]
     readonly property var joints: Joints.all(people, poses, gaits, hurts, moves, flier, time % 3600)
 
     component Crew: Item {      // the players that are models, painted by themselves first

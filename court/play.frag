@@ -338,6 +338,9 @@ float farOf(ivec2 at) {
     return s > 0.0 ? s : FAR;
 }
 
+// how much of a dot is a player and how far that player is: what glows behind keeps a soft edge
+float veil = 0.0, veilAt = 0.0;
+
 void models(inout float t) {
     vec4 c = textureLod(crew, qt_TexCoord0, 0.0);
     if (c.a < 0.004)
@@ -352,6 +355,8 @@ void models(inout float t) {
     if (s > t)
         return;
     acc = acc * (1.0 - c.a) + c;
+    veil = c.a;
+    veilAt = s;
     if (c.a > 0.5)
         t = s;
 }
@@ -464,8 +469,10 @@ void auras(vec3 o, vec3 d, float t) {  // whoever is on fire
               r = 0.40 - 0.10 * smoothstep(0.6, 1.7, y), e = max(0.0, abs(off) - 0.10) / r,
               n = lick(vec2(off * 7.5 + float(i) * 5.0, y * 2.6), time * 5.5);
         float k = clamp(1.05 - e * 0.95 - (1.0 - n) * (0.55 + 0.35 * y) - 0.9 * smoothstep(1.75, 2.5, y), 0.0, 1.0) * A;
+        float seen = h.z > veilAt ? 1.0 - veil : 1.0;
+        k *= seen;
         burn(k, pA[i].w + 2.0, 0.75);
-        add(hue(pA[i].w) * 0.16 * A * exp(-h.x * 3.2));
+        add(hue(pA[i].w) * 0.16 * A * seen * exp(-h.x * 3.2));
     }
 }
 
@@ -798,8 +805,9 @@ void main() {
         }
     }
     ring(o, d, t, px);
+    float behind = t;
     models(t);
-    auras(o, d, t);
+    auras(o, d, behind);
     balls(o, d, t, px);
     glass(o, d, t, px);
     burning(o, d, t);

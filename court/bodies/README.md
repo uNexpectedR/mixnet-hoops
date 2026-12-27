@@ -6,10 +6,10 @@ into a picture of colours and one of distances, which `court/play.frag` (`models
 
 | Player | `look` | Files in `ui/qml` |
 |---|---|---|
-| 1 | 0 | `player.png`, `player-paint.png` |
-| 2 | 1 | `player2.png`, `player2-paint.png` |
-| 3 | 2 | `player3.png`, `player3-paint.png` |
-| 4 | 3 | `player4.png`, `player4-paint.png` |
+| 1 | 0 | `player.png`, `player-paint.jpg` |
+| 2 | 1 | `player2.png`, `player2-paint.jpg` |
+| 3 | 2 | `player3.png`, `player3-paint.jpg` |
+| 4 | 3 | `player4.png`, `player4-paint.jpg` |
 
 `PLAYER=2 python player.py …` and `PLAYER=2 python game.py …` build player 2; the numbers of each are in
 `photo/man.py`, and `photo/figure.py` holds the proportions of players 3 and 4. When a model is built again, set the

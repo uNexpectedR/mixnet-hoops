@@ -132,7 +132,9 @@ def main(work, obj):
     line = np.zeros(len(p), np.float32)
     if HAIRLINE is not None:                                      # one line round the head, whatever the pictures' views make of it
         wave = .0010 * np.sin(p[:, 2] * 900 + p[:, 0] * 700) + .0008 * np.sin(p[:, 0] * 1900 - p[:, 2] * 1300)
-        line = smooth(-.0030, .0030, p[:, 1] + wave - np.interp(p[:, 2], *HAIRLINE.T)).astype(np.float32)
+        fine = .0016 * np.sin(p[:, 2] * 4200 + np.sin(p[:, 1] * 900) * 2) * np.sin(p[:, 2] * 1700 + 1)      # single hairs
+        wave = wave + fine
+        line = smooth(-.0042, .0042, p[:, 1] + wave - np.interp(p[:, 2], *HAIRLINE.T)).astype(np.float32)
         arch = smooth(-.0030, .0030, p[:, 1] + wave - np.interp(np.abs(p[:, 0]), *ARCH.T)) * smooth(.044, .048, p[:, 2])
         arch *= smooth(-.0045, .0045, p[:, 1] + wave - np.interp(p[:, 2], [.044, .054, .064, .075, .087, .100, .115], [1.716, 1.721, 1.731, 1.746, 1.760, 1.772, 1.780]))   # it runs out towards the ear
         line = np.maximum(line, arch).astype(np.float32)
@@ -211,6 +213,12 @@ def main(work, obj):
     l = np.maximum(col.mean(1), 1)
     k = smooth(1.612, 1.600, p[:, 1]) * smooth(1.550, 1.570, p[:, 1]) * smooth(-.01, .03, p[:, 2])
     col *= mix(1, np.maximum(1, (t_ * .80 / l) ** .5), k)[:, None]
+    if FACE:                                                      # cheek bones catch the light, the hollow below them and the temple do not
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+        spot = lambda y0, z0, h, w: np.exp(-((y - y0 - (z - z0) * .25) / h) ** 2 - ((z - z0) / w) ** 2) * smooth(.030, .045, x)
+        bone, hollow, temple = spot(1.690, .088, .010, .026), spot(1.662, .070, .012, .024), spot(1.742, .072, .016, .018)
+        col *= (1 + .07 * bone - .09 * hollow - .05 * temple)[:, None]
+        col *= mix(np.ones(3), np.array([1.03, .955, .955]), (.9 * spot(1.680, .098, .014, .020))[:, None])       # and a little colour
     col = mix(col, as_it_was, hair_[:, None]) * np.asarray(SHADE)
     del as_it_was
     hairs = {}

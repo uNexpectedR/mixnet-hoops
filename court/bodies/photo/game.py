@@ -8,8 +8,8 @@ import numpy as np
 
 import bake
 import glb
-from figure import hers
-from common import BUN, FEMALE, PLAYER, cast, normals, unit, write
+from figure import curtain, hers, rounder
+from common import BUN, FEMALE, FRONT_, LONG, PLAYER, cast, normals, unit, write
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../ui/qml/')
 MAT = {'skin': 1, 'eyes': 2, 'hair': 3, 'jersey': 4, 'shorts': 5, 'socks': 6, 'shoes': 7, 'hat': 15, 'ball': 16}
@@ -168,7 +168,11 @@ def hat(g):
 
 def main(path):
     g = glb.load(path)
+    if FRONT_ and len(sys.argv) > 2:                              # her face from two pictures in one piece each
+        import head
+        head.main(g, sys.argv[2] + '/front.rgb', sys.argv[2] + '/side.rgb')
     if FEMALE:
+        rounder(g)
         for p in g['parts']:
             hers(p, BUN)
         for p in g['parts']:                                      # (a point on a seam of the unwrap is there twice)
@@ -194,11 +198,15 @@ def main(path):
             soft = bake.blur(np.clip(l, .3, 1.8), 5)
             lean = np.roll(soft, 9, 1) - np.roll(soft, -9, 1)
             paint[y0:y1, x0:x1] = np.stack([l * 128, flat * 255, np.clip(128 + lean * 420, 0, 255)], -1)
-    small = halves(paint, 2)
-    write(OUT + f'player{WHO}-paint.png', small)
     calm(g)
     before = sum(len(p['tri']) for p in g['parts'])
     hidden(g)
+    if LONG:
+        g['paint'] = paint
+        g['parts'] += curtain(g, cast, *LONG)
+    small = halves(paint, 2)
+    from PIL import Image
+    Image.fromarray(np.clip(small + .5, 0, 255).astype(np.uint8)).save(OUT + f'player{WHO}-paint.jpg', quality=92, subsampling=0, optimize=True)
     parts = g['parts'] + hat(g)
     # two strips: what he always wears, and the cap
     data, order, o = [], [], 0
