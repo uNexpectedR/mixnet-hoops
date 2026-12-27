@@ -128,6 +128,156 @@ Item {
         visible: false
     }
 
+    Item {      // the numbers, side by side: white, on a dark rim
+        id: digits
+        width: 512
+        height: 160
+        visible: false
+
+        Repeater {
+            model: ["7", "3", "5", "9"]
+
+            Text {
+                required property int index
+                required property string modelData
+                width: 128
+                height: 160
+                x: index * 128
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: modelData
+                color: "white"
+                style: Text.Outline
+                styleColor: "black"
+                font.pixelSize: 158
+                font.weight: Font.Black
+            }
+        }
+    }
+
+    ShaderEffectSource {
+        id: digits_
+        sourceItem: digits
+        textureSize: Qt.size(1024, 320)
+        mipmap: true
+        smooth: true
+        visible: false
+        width: 1
+        height: 1
+    }
+
+    Image {      // their bodies, for folk.vert: numbers, not a picture, so nothing may smooth it
+        id: bodies_
+        source: "bodies.png"
+        smooth: false
+        visible: false
+    }
+
+    Image {      // the creases in their kit
+        id: folds_
+        source: "folds.png"
+        mipmap: true
+        visible: false
+    }
+
+    readonly property var joints: Joints.all(people, poses, gaits, hurts, moves, flier, time % 3600)
+
+    component Crew: Item {      // the people, painted by themselves first
+        id: crew
+        property bool away: false      // not how they look but how far they are
+        width: fx.width
+        height: fx.height
+        visible: false
+
+        Repeater {
+            model: 4
+
+            ShaderEffect {
+                required property int index
+                anchors.fill: parent
+                // nobody there: next to nothing to work out. (Not `visible`: what is hidden while its parent is stays so.)
+                readonly property bool there: (v.people[index * 4 + 3] ?? -1) > -0.5
+                blending: false
+                supportsAtlasTextures: false
+                vertexShader: "folk.vert.qsb"
+                fragmentShader: "folk.frag.qsb"
+                mesh: GridMesh {
+                    resolution: there ? Qt.size(80, 802) : Qt.size(1, 1)
+                }
+                property var bodies: bodies_
+                property var names: sewn_
+                property var numbers: digits_
+                property var folk: folk_
+                property var folds: folds_
+                property size size: Qt.size(width, height)
+                property real court: v.court
+                property real who: index
+                property real look: Math.round(v.moves[index * 4 + 3] || 0)
+                property real female: look > 1 ? 1 : 0
+                property real rows: 803
+                property real far_: crew.away ? 1 : 0
+                property matrix4x4 cam: fx.cam
+                property matrix4x4 pA: fx.pA
+                property matrix4x4 pB: fx.pB
+                property matrix4x4 pC: fx.pC
+                property matrix4x4 pD: fx.pD
+                property matrix4x4 hA: fx.hA
+                property matrix4x4 hB: fx.hB
+                property matrix4x4 hC: fx.hC
+                property matrix4x4 hD: fx.hD
+                property matrix4x4 xA: fx.xA
+                property matrix4x4 xB: fx.xB
+                property matrix4x4 jPel: v.m(v.joints[0], 0, 0)
+                property matrix4x4 jChe: v.m(v.joints[1], 0, 0)
+                property matrix4x4 jHea: v.m(v.joints[2], 0, 0)
+                property matrix4x4 jHL: v.m(v.joints[3], 0, 0)
+                property matrix4x4 jHR: v.m(v.joints[4], 0, 0)
+                property matrix4x4 jKL: v.m(v.joints[5], 0, 0)
+                property matrix4x4 jKR: v.m(v.joints[6], 0, 0)
+                property matrix4x4 jFL: v.m(v.joints[7], 0, 0)
+                property matrix4x4 jFR: v.m(v.joints[8], 0, 0)
+                property matrix4x4 jSL: v.m(v.joints[9], 0, 0)
+                property matrix4x4 jSR: v.m(v.joints[10], 0, 0)
+                property matrix4x4 jEL: v.m(v.joints[11], 0, 0)
+                property matrix4x4 jER: v.m(v.joints[12], 0, 0)
+                property matrix4x4 jAL: v.m(v.joints[13], 0, 0)
+                property matrix4x4 jAR: v.m(v.joints[14], 0, 0)
+                property matrix4x4 jDL: v.m(v.joints[15], 0, 0)
+                property matrix4x4 jDR: v.m(v.joints[16], 0, 0)
+                onStatusChanged: if (status === ShaderEffect.Error)
+                    console.warn("people shader: " + log)
+            }
+        }
+    }
+
+    Crew {
+        id: crew
+    }
+
+    Crew {
+        id: crewFar
+        away: true
+    }
+
+    ShaderEffectSource {
+        id: crew_
+        sourceItem: crew
+        samples: v.detail > 0 ? 4 : 2
+        smooth: false
+        visible: false
+        width: 1
+        height: 1
+    }
+
+    ShaderEffectSource {
+        id: crewFar_
+        sourceItem: crewFar
+        smooth: false
+        visible: false
+        width: 1
+        height: 1
+    }
+
     Item {
         id: picture
         anchors.fill: parent
@@ -166,8 +316,8 @@ Item {
             layer.enabled: v.sharp < 0.99
             layer.smooth: true
             fragmentShader: "play.frag.qsb"
-            property var names: sewn_
-            property var folk: folk_
+            property var crew: crew_
+            property var crewFar: crewFar_
             property real court: v.court
             property real detail: v.detail
             property real net: v.net
@@ -182,28 +332,6 @@ Item {
             property matrix4x4 pA: v.m(v.people, 0, -1)
             property matrix4x4 pB: v.m(v.poses, 0, 0)
             property matrix4x4 pE: v.m(v.gaits, 0, 0)
-            readonly property var j: Joints.all(v.people, v.poses, v.gaits, v.hurts, v.moves, v.flier, v.time % 3600)
-            property matrix4x4 jPel: v.m(j[0], 0, 0)
-            property matrix4x4 jChe: v.m(j[1], 0, 0)
-            property matrix4x4 jHea: v.m(j[2], 0, 0)
-            property matrix4x4 jHL: v.m(j[3], 0, 0)
-            property matrix4x4 jHR: v.m(j[4], 0, 0)
-            property matrix4x4 jKL: v.m(j[5], 0, 0)
-            property matrix4x4 jKR: v.m(j[6], 0, 0)
-            property matrix4x4 jFL: v.m(j[7], 0, 0)
-            property matrix4x4 jFR: v.m(j[8], 0, 0)
-            property matrix4x4 jSL: v.m(j[9], 0, 0)
-            property matrix4x4 jSR: v.m(j[10], 0, 0)
-            property matrix4x4 jEL: v.m(j[11], 0, 0)
-            property matrix4x4 jER: v.m(j[12], 0, 0)
-            property matrix4x4 jAL: v.m(j[13], 0, 0)
-            property matrix4x4 jAR: v.m(j[14], 0, 0)
-            property matrix4x4 jDL: v.m(j[15], 0, 0)
-            property matrix4x4 jDR: v.m(j[16], 0, 0)
-            property matrix4x4 jNL: v.m(j[17], 0, 0)
-            property matrix4x4 jNR: v.m(j[18], 0, 0)
-            property matrix4x4 jTL: v.m(j[19], 0, 0)
-            property matrix4x4 jTR: v.m(j[20], 0, 0)
             property matrix4x4 bA: v.m(v.balls, 0, -1)
             property matrix4x4 bB: v.m(v.balls, 16, -1)
             property matrix4x4 bC: v.m(v.balls, 32, -1)

@@ -100,8 +100,8 @@ function one(who, k, g, c, m, f, time) {
         }
     };
     to([-0.21, 1.90 + j, 0.30], [0.09, 1.95 + j, 0.43], after);
-    to([-0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 + 0.030 * sway],
-        look === 3 ? [0.205, H + 0.085, 0.045] : [0.292 + 0.022 * sway, H - 0.030 + breath, 0.105 - 0.030 * sway],
+    to([-0.285 + 0.022 * sway, H - 0.082 + breath, 0.085 + 0.030 * sway],
+        look === 3 ? [0.205, H + 0.085, 0.045] : [0.285 + 0.022 * sway, H - 0.082 + breath, 0.085 - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
     to([-0.46, H + 0.98, 0.10], [0.46, H + 0.98, 0.10], joy);
     if (f) {
