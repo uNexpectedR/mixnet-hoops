@@ -450,20 +450,20 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
     float trunk = 9.0;
     if ((PARTS & 1) != 0) {
         vec3 e = vec3(p.x * 0.76, p.y, p.z * 1.20);
-        trunk = limb(e, vec3(pel.x * 0.76, pel.y, pel.z), vec3(che.x * 0.76, che.y - 0.03, che.z), 0.136 - 0.004 * W,
-                     0.158 - 0.024 * W);
+        trunk = limb(e, vec3(pel.x * 0.76, pel.y, pel.z), vec3(che.x * 0.76, che.y - 0.03, che.z), 0.138 + 0.006 * W,
+                     0.160 - 0.008 * W);
         trunk = smin(
             trunk,
-            limb(p, sL + vec3(0.036, -0.012, 0), sR + vec3(-0.036, -0.012, 0), 0.080 - 0.012 * W, 0.080 - 0.012 * W),
+            limb(p, sL + vec3(0.036, -0.012, 0), sR + vec3(-0.036, -0.012, 0), 0.080 - 0.004 * W, 0.080 - 0.004 * W),
             0.10);
         vec3 z = vec3(abs(p.x - che.x), p.yz - che.yz);
         trunk = smin(
             trunk,
-            length((z - (W > 0.5 ? vec3(0.060, -0.050, 0.074) : vec3(0.070, -0.010, 0.062))) * vec3(1.0, 1.05, 1.0)) -
+            length((z - (W > 0.5 ? vec3(0.056, -0.045, 0.074) : vec3(0.070, -0.010, 0.062))) * vec3(1.0, 1.05, 1.0)) -
                 (W > 0.5 ? 0.066 : 0.074),
             0.07);
         float waist = p.y - mix(pel.y, che.y, 0.40), hem = p.y - pel.y + 0.060;
-        trunk += (0.004 + 0.015 * W) * exp(-waist * waist * 90.0) - 0.024 * smoothstep(0.14, 0.0, hem);
+        trunk += 0.004 * exp(-waist * waist * 90.0) - (0.024 + 0.008 * W) * smoothstep(0.16, 0.0, hem);
         if (detail > 0.5 && trunk < 0.02)
             trunk += 0.0022 * sin(p.y * 58.0 + 2.2 * sin(p.x * 19.0) + p.z * 14.0) * smoothstep(0.20, 0.02, abs(waist));
         trunk = max(trunk, -hem);
@@ -471,7 +471,7 @@ float body(vec3 p, out float m) {  // what is far from here is only kept at arm'
     if ((PARTS & 49) == 0) {
     } else if (p.y < LEGS + 0.10) {
         // tucked in under the shirt
-        float slack = 0.004 * W;
+        float slack = 0.010 * W;
         shorts = smin(limb(vec3(pel.x + (p.x - pel.x) * 0.82, p.y, p.z * 1.02), pel + vec3(0, 0.03, 0),
                            pel - vec3(0, 0.03, 0), 0.100 + slack, 0.102 + slack),
                       min(max(limb(p, hL, kL, 0.082 + slack, 0.116), dot(p - mix(hL, kL, 0.76), tL)),
@@ -835,8 +835,9 @@ void people(vec3 o, vec3 d, inout float t, float px) {
             }
             vec3 arms = vec3(abs(mid), p.yz) - vec3(sR.x - che.x, (sL.y + sR.y) * 0.5, mix(sL.z, sR.z, step(0.0, mid)));
             float back = smoothstep(0.2, -0.2, n.z),
-                  hole = length((arms - vec3(0.030 * back, 0, 0)) * vec3(1.0, 0.80, 0.55)) - 0.094 + 0.010 * back,
-                  neck = length(p - che - vec3(0, 0.150, 0.012)) - 0.108;
+                  hole = length((arms - vec3(0.030 * back + 0.012 * W, 0.010 * W, 0)) * vec3(1.0, 0.80, 0.70 - 0.15 * back)) -
+                         0.090 + 0.010 * back + 0.014 * W,
+                  neck = length(p - che - vec3(0, 0.150 + 0.008 * W, 0.012)) - 0.106 + 0.010 * W;
             k = mix(k, trim,
                     max(max(smoothstep(f, -f, abs(neck) - 0.009), smoothstep(f, -f, abs(hole) - 0.008)),
                         smoothstep(f, -f, abs(p.y - pel.y + 0.047) - 0.010)));
