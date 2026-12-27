@@ -179,10 +179,57 @@ void main() {
     mat_ = float(wt.z) / 10.0;
     vec3 w = vec3(wt.xy, 0) / 255.0, p = vec3(0), m = vec3(0);
     w.z = max(0.0, 1.0 - w.x - w.y);
+    ivec3 bone = (id + 5) / 10;
+    if (model > 0.5) {  // the elbow bends over a hand's width: how much of a point belongs to either side of it
+        float arm = 0.0;
+        int first = -1, r = 0;
+        for (int i = 0; i < 3; i++)
+            if (w[i] > 0.0 && bone[i] > 5 && bone[i] < 12) {
+                arm += w[i];
+                w[i] = 0.0;
+                r = bone[i] & 1;
+                first = first < 0 ? i : first;
+            }
+        if (arm > 0.0) {
+            Limb z = armOf(false, r == 1);
+            vec3 along_ = normalize(normalize(z.b - z.a) + normalize(z.c - z.b));
+            float k = smoothstep(-0.075, 0.075, dot(rest - z.b, along_));
+            // two of the three places are free, but where the arm meets both chest and shoulder: there k is 0
+            int other = w[(first + 1) % 3] <= 0.0 ? (first + 1) % 3 : (first + 2) % 3;
+            bool free = w[other] <= 0.0;
+            bone[first] = 6 + r;
+            w[first] = free ? arm * (1.0 - k) : arm;
+            if (free) {
+                bone[other] = 8 + r;
+                w[other] = arm * k;
+            }
+        }
+    }
+    // an arm that goes up takes the collarbone along: the slope from the neck to the shoulder rises with the joint
+    float raised = 0.0, side = sign(rest.x), pit = 0.0;
+    vec3 rise = vec3(0), joint = vec3(0), arm = vec3(0, 1, 0);
+    mat3 chest = mat3(1.0);
+    if (model > 0.5 && rest.y > 1.10 && rest.y < 1.66) {
+        Limb q = armOf(true, side > 0.0), z = armOf(false, side > 0.0);
+        Bone c = boneOf(1, true);
+        chest = c.m;
+        joint = q.a;
+        arm = normalize(q.b - q.a);
+        raised = smoothstep(-0.2, 0.75, dot(arm, chest[1]));
+        rise = (q.a - c.o - chest * (z.a - vec3(0, 1.41, 0))) * 1.3 * raised * smoothstep(0.02, 0.27, abs(rest.x))
+               * smoothstep(1.39, 1.52, rest.y);
+        float limb = 0.0, body = 0.0;
+        for (int i = 0; i < 3; i++)
+            if (bone[i] > 3 && bone[i] < 8)
+                limb += w[i];
+            else if (bone[i] < 4)
+                body += w[i];
+        pit = 4.0 * limb * body * raised * smoothstep(1.43, 1.33, rest.y) * smoothstep(1.12, 1.20, rest.y);
+    }
     for (int i = 0; i < 3; i++) {
         if (w[i] <= 0.0)  // (a small one counts as well: without it the point moves by millimetres)
             continue;
-        int b = (id[i] + 5) / 10;
+        int b = bone[i];
         Bone a = boneOf(b, false), c = boneOf(b, true);
         vec3 q = transpose(a.m) * (rest - a.o), k = transpose(a.m) * n;
         q.xz *= muscle(b, q.y / a.l);
@@ -192,8 +239,15 @@ void main() {
             k = vec3(k.x * cv - k.z * sv, k.y, k.x * sv + k.z * cv);
         }
         q.y *= c.l / a.l;
-        p += (c.o + c.m * q) * w[i];
+        p += (c.o + c.m * q + (b == 1 ? rise : vec3(0))) * w[i];
         m += c.m * k * w[i];
+    }
+    if (raised > 0.0) {
+        // the muscle gathers in the corner between neck and arm, and the armpit is drawn in: no web hangs there
+        vec3 gather = normalize(arm - side * chest[0]), d = p - joint - chest * vec3(-0.02 * side, 0.09, 0);
+        float k = raised * exp(-dot(d, d) / 0.0025) * smoothstep(-0.05, 0.0, dot(d, gather))
+                  * smoothstep(0.02, 0.05, abs(rest.x));
+        p += gather * 0.02 * k + chest * vec3(-0.045 * side, 0.01, 0) * pit;
     }
     how.z = p.y;
     vec4 a = pA[int(who)];

@@ -120,14 +120,14 @@ function one(who, k, g, c, m, f, time) {
     to([-hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] + 0.030 * sway],
         look === 3 ? [0.205, H + 0.085, 0.045] : [hang[0] + 0.022 * sway, H + hang[1] + breath, hang[2] - 0.030 * sway],
         rest);      // nothing in the hands: they hang, one of the four puts hers on the hip
-    to([-0.44, H + 0.95, 0.16], [0.44, H + 0.95, 0.16], joy);
+    to([-0.49, H + 0.99, 0.13], [0.49, H + 0.99, 0.13], joy);
     if (f) {
         aR = reach(sR, mix(aR, [f[0], f[1], f[2]], f[3]));
         aL = reach(sL, mix(aL, [f[4], f[5], f[6]], f[7]));
     }
     to([-0.30, H + 0.08, 0.16], [0.25, m[1], 0.36], drib);
     to([-0.52, H + 0.40, 0.16], [0.50, H + 0.30, 0.05], hit * 0.8);
-    to([-0.44, H + 0.94, 0.16], [0.44, H + 0.94, 0.16], flex);
+    to([-0.49, H + 0.98, 0.13], [0.49, H + 0.98, 0.13], flex);
     to([-0.22, 0.34, 0.24], [0.22, 0.34, 0.24], down);
     const wayL = unit(-0.75 + 0.40 * run + 0.45 * up, -0.65 + 0.6 * up + 0.3 * joy + 0.5 * rest,
             0.75 * up - 0.95 * run - 0.4 * drib - 0.9 * rest),
