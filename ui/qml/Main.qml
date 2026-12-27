@@ -3069,7 +3069,10 @@ RtShell {
 
     Text {
         id: shout
+        // beside whoever is about to dunk, not over the face
+        readonly property bool aside: root.duel !== null && root.duel.stage === 0 && root.width >= 900
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: aside ? root.width * 0.17 : 0
         y: root.free
             ? root.height * 0.30
             : root.duel && root.width < 900
@@ -3103,6 +3106,18 @@ RtShell {
             to: 0
             duration: 350
         }
+    }
+
+    Box {
+        // behind the final score, for bright courts
+        tone: root.mood
+        visible: final_.visible
+        x: final_.x - 26
+        y: final_.y - 8
+        width: final_.width + 52
+        height: final_.height + 14
+        radius: 16
+        opacity: 0.86
     }
 
     Column {

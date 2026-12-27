@@ -89,15 +89,15 @@ vec3 sky(vec3 d, float px) {
         return c;
     }
     if (K == 2) {  // late sun over the sea
-        vec3 c = mix(vec3(1.02, 0.66, 0.42), vec3(0.42, 0.52, 0.72), smoothstep(-0.02, 0.20, h));
-        c = mix(c, vec3(0.085, 0.22, 0.52), smoothstep(0.10, 0.65, h));
+        vec3 c = mix(vec3(1.02, 0.62, 0.38), vec3(0.24, 0.46, 0.78), smoothstep(-0.02, 0.17, h));
+        c = mix(c, vec3(0.045, 0.19, 0.56), smoothstep(0.08, 0.55, h));
         c += vec3(1.0, 0.42, 0.12) * 0.42 * exp(-pow(az + 0.55, 2.0) * 2.0 - max(h, 0.0) * 7.0);
         float a = az + 0.55, r = length(vec2(a, h - 0.085));
         c += vec3(1.6, 1.0, 0.5) * (smoothstep(0.036 + px, 0.036 - px, r) * 1.6 + 0.30 * exp(-r * 13.0));
         vec2 q = vec2(az * 2.4, h * 10.0);
         float n = noise(q) * 0.5 + noise(q * 2.3 + 4.0) * 0.28 + noise(q * 5.1 + 9.0) * 0.14 + noise(q * 11.0) * 0.08;
-        float cl = smoothstep(0.50, 0.74, n) * smoothstep(0.03, 0.14, h) * smoothstep(0.75, 0.25, h);
-        c = mix(c, mix(vec3(1.05, 0.62, 0.46), vec3(1.0, 0.88, 0.80), smoothstep(0.52, 0.85, n)), cl * 0.72);
+        float cl = smoothstep(0.54, 0.78, n) * smoothstep(0.03, 0.14, h) * smoothstep(0.75, 0.25, h);
+        c = mix(c, mix(vec3(1.05, 0.62, 0.46), vec3(1.0, 0.88, 0.80), smoothstep(0.52, 0.85, n)), cl * 0.62);
         float isle = 0.030 * noise(vec2(az * 7.0, 1.0)) + 0.012 * noise(vec2(az * 31.0, 2.0)) - 0.012;
         c = mix(c, vec3(0.34, 0.27, 0.36),
                 smoothstep(-px, px, isle * smoothstep(0.35, 0.7, noise(vec2(az * 1.7 + 3.0, 5.0))) * 1.6 - h) *
@@ -589,10 +589,8 @@ void stands(vec3 o, vec3 d, inout float t, inout vec3 c, float px) {
         float v = deep / 0.92, row = floor(v), b = fract(v), f = px * s * 1.3, lamp = 0.21 * exp(-deep * 0.10) + 0.028,
               aisle = abs(fract(p.x / 7.6 + 0.5) - 0.5) * 7.6;
         c = vec3(0.020, 0.022, 0.040) * (0.5 + b) * lamp * 3.0;
-        if (aisle < 0.55) {
+        if (aisle < 0.55)
             c += vec3(0.09, 0.08, 0.06) * smoothstep(0.75, 0.95, b) * lamp * 2.0;
-            continue;
-        }
         for (int j = 1; j >= -1; j--) {  // whoever may be in the way here, the farthest first
             float r = row + float(j), u = (at + r * 0.92 + 0.45 - O.z) / D.z;
             if (r < 0.0 || r > 17.0)
@@ -615,17 +613,28 @@ void stands(vec3 o, vec3 d, inout float t, inout vec3 c, float px) {
                       up_ > 0.5
                           ? length(vec2(abs(z.x) - 0.20 - 0.10 * (z.y - 0.5), max(abs(z.y - 0.74) - 0.22, 0.0))) - 0.034
                           : 1.0;
-            float hh = hash(vec2(id * 1.7, r * 3.1));
-            vec3 shirt = hh < 0.30   ? vec3(0.75, 0.11, 0.07)
-                         : hh < 0.55 ? vec3(0.07, 0.18, 0.62)
-                         : hh < 0.72 ? vec3(0.68)
-                         : hh < 0.84 ? vec3(0.72, 0.46, 0.06)
-                         : hh < 0.93 ? vec3(0.10, 0.10, 0.13)
-                                     : vec3(0.10, 0.42, 0.28),
+            body = min(body, length(vec2(max(abs(z.x) - 0.115, 0.0), z.y - 0.49)) - 0.075);
+            float hh = hash(vec2(id * 1.7, r * 3.1)), x = abs(z.x);
+            vec3 shirt = hh < 0.24   ? vec3(0.58, 0.10, 0.07)
+                         : hh < 0.46 ? vec3(0.07, 0.15, 0.46)
+                         : hh < 0.62 ? vec3(0.56, 0.55, 0.53)
+                         : hh < 0.74 ? vec3(0.58, 0.37, 0.07)
+                         : hh < 0.88 ? vec3(0.09, 0.09, 0.12)
+                                     : vec3(0.08, 0.30, 0.22),
                  skin = mix(vec3(0.13, 0.055, 0.030), vec3(0.66, 0.38, 0.25), hash(vec2(id, r * 5.0)));
             float light = lamp * (0.35 + 1.0 * smoothstep(0.0, 0.75, z.y)) * (0.8 + 0.4 * h);
-            c = mix(c, shirt * light, smoothstep(f, -f, body));
-            c = mix(c, skin * light * 1.15, smoothstep(f, -f, min(head, arms)));
+            // the arms hang down unless they are up; the hands lie in the lap
+            float round_ = 1.0 - 0.45 * smoothstep(0.02, 0.20, x), seam = (1.0 - up_) * smoothstep(0.46, 0.38, z.y),
+                  hands = up_ > 0.5 ? 1.0 : length((vec2(x, z.y) - vec2(0.050, 0.06)) * vec2(0.8, 1.0)) - 0.036,
+                  neck = max(x - 0.040, abs(z.y - 0.60) - 0.05);
+            c = mix(c, shirt * light * round_ * (1.0 - 0.45 * seam * stroke(x - 0.118, 0.010, f)),
+                    smoothstep(f, -f, body));
+            c = mix(c, skin * light * 0.75, smoothstep(f, -f, min(neck, hands)));
+            c = mix(c, skin * light * 1.15 * (1.0 - 0.25 * smoothstep(0.03, 0.11, x)),
+                    smoothstep(f, -f, min(head, arms)));
+            c = mix(c, vec3(0.02) * light,
+                    0.8 * smoothstep(0.012, 0.004, f) *
+                        smoothstep(f, -f, length(vec2(x - 0.040, z.y - 0.735)) - 0.012));
             c = mix(c, mix(vec3(0.03, 0.02, 0.02), vec3(0.24, 0.13, 0.05), step(0.8, hh)) * light,
                     smoothstep(f, -f, max(head, 0.77 - z.y + 0.05 * h)));
         }

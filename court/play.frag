@@ -835,7 +835,8 @@ void people(vec3 o, vec3 d, inout float t, float px) {
             }
             vec3 arms = vec3(abs(mid), p.yz) - vec3(sR.x - che.x, (sL.y + sR.y) * 0.5, mix(sL.z, sR.z, step(0.0, mid)));
             float back = smoothstep(0.2, -0.2, n.z),
-                  hole = length((arms - vec3(0.030 * back + 0.012 * W, 0.010 * W, 0)) * vec3(1.0, 0.80, 0.70 - 0.15 * back)) -
+                  hole = length((arms - vec3(0.030 * back + 0.012 * W, 0.010 * W, 0)) *
+                                vec3(1.0, 0.80, 0.70 - 0.15 * back)) -
                          0.090 + 0.010 * back + 0.014 * W,
                   neck = length(p - che - vec3(0, 0.150 + 0.008 * W, 0.012)) - 0.106 + 0.010 * W;
             k = mix(k, trim,

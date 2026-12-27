@@ -11,6 +11,28 @@ Rectangle {
     // fresh: the cards' pictures are being painted anew
     property var g: null
     property bool more: false
+
+    // what has just been unfolded must be on the screen
+    onMoreChanged: if (more)
+        unfolded.restart()
+
+    Timer {
+        id: unfolded
+        interval: 40
+        onTriggered: {
+            const end = extra.mapToItem(page, 0, extra.height).y + page.y + 26;
+            slide.to = Math.max(flick.contentY, Math.min(flick.contentHeight, end) - flick.height);
+            slide.restart();
+        }
+    }
+
+    NumberAnimation {
+        id: slide
+        target: flick
+        property: "contentY"
+        duration: 180
+        easing.type: Easing.OutCubic
+    }
     property real time: 0
     readonly property int place: g && g.place !== undefined ? g.place : 4
     property real fresh: 0
@@ -359,16 +381,16 @@ Rectangle {
 
                         Court {
                             id: face
-                            width: 52
-                            height: 52
+                            width: 54
+                            height: 54
                             sharp: 1
                             court: m.place
                             time: m.time
                             still: true
                             racks: false
-                            eye: Qt.vector3d(0.25, 1.72, 8.35)
-                            target: Qt.vector3d(0, 1.70, 7)
-                            zoom: 0.62
+                            eye: Qt.vector3d(0.25, 1.76, 8.35)
+                            target: Qt.vector3d(0, 1.73, 7)
+                            zoom: 0.42
                             people: [0, 7, Math.PI, 0]
                             poses: [0.1, 0, 0, 0]
                             moves: [0, -1, 0, m.g ? m.g.look : 0]
