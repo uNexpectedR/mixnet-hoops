@@ -30,9 +30,11 @@ the leaderboard needs more: Logos Delivery 0.4 or newer (`delivery_module`), fro
 
 ## Start a game
 
-At the first start, pick one of four players and, if you like, type a name. It is on the back of the shirt, on
-everybody's screen. Without a name you are Peer 1 to Peer 4, by your place in the game, and so are the bots. Change
-player and name later on the start page, or with Esc during a game.
+![Choosing a player](pictures/players.jpg)
+
+At the first start, pick one of four players with the arrow keys or a click and, if you like, type a name. It is on the
+back of the shirt, on everybody's screen. Without a name you are Peer 1 to Peer 4, by your place in the game, and so are
+the bots. Change player and name later on the start page, or the player with Esc during a game.
 
 Then pick a game, pick a court (Street, Arena, Beach, Neon or Inferno), and play:
 
